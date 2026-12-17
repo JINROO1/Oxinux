@@ -70,16 +70,41 @@ ThemeData buildBkTheme(BkTokens tokens) {
       error: BkTokens.error,
     ),
     scaffoldBackgroundColor: BkTokens.background,
-    textTheme: base.textTheme.apply(
+    textTheme: _scaleTextTheme(base.textTheme.apply(
       fontFamily: 'SpaceGrotesk',
-      fontSizeFactor: tokens.fs,
       bodyColor: BkTokens.text,
       displayColor: BkTokens.text,
-    ),
+    ), tokens.fs),
     extensions: [tokens],
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: BkTokens.surface,
       indicatorColor: seed.accent.withValues(alpha: .14),
     ),
+  );
+}
+
+// Some Material text styles have no explicit font size. Scale only concrete
+// sizes rather than calling TextTheme.apply(fontSizeFactor: ...), which asserts.
+TextTheme _scaleTextTheme(TextTheme theme, double factor) {
+  TextStyle? scale(TextStyle? style) {
+    if (style?.fontSize == null) return style;
+    return style!.copyWith(fontSize: style.fontSize! * factor);
+  }
+  return theme.copyWith(
+    displayLarge: scale(theme.displayLarge),
+    displayMedium: scale(theme.displayMedium),
+    displaySmall: scale(theme.displaySmall),
+    headlineLarge: scale(theme.headlineLarge),
+    headlineMedium: scale(theme.headlineMedium),
+    headlineSmall: scale(theme.headlineSmall),
+    titleLarge: scale(theme.titleLarge),
+    titleMedium: scale(theme.titleMedium),
+    titleSmall: scale(theme.titleSmall),
+    bodyLarge: scale(theme.bodyLarge),
+    bodyMedium: scale(theme.bodyMedium),
+    bodySmall: scale(theme.bodySmall),
+    labelLarge: scale(theme.labelLarge),
+    labelMedium: scale(theme.labelMedium),
+    labelSmall: scale(theme.labelSmall),
   );
 }

@@ -6,6 +6,10 @@ import 'package:oxinux/state/app_state.dart';
 import 'package:oxinux/theme/bk_theme.dart';
 
 void main() {
+  test('el tema admite escala de fuente ampliada', () {
+    expect(() => buildBkTheme(const BkTokens(fs: 1.25)), returnsNormally);
+  });
+
   testWidgets('selección de tema y restablecimiento actualizan el estado',
       (tester) async {
     final container = ProviderContainer();
