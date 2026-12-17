@@ -52,3 +52,7 @@ Se generó la plataforma Android inicial mediante Flutter 3.27.4 en CI y se inco
 ## Comparación visual diagnóstica
 
 CI genera capturas Flutter y las compara con las 64 referencias HTML, produciendo un informe con diferencias amplificadas y error medio por canal. No se define un umbral ni se considera un golden aprobado: el HTML contiene datos simulados, Flutter presenta estados incompletos y la comparación de insets y tipografía aún requiere revisión. El workflow falla si faltan imágenes o no tienen dimensiones esperadas, no por discrepancias visuales; el gate de fidelidad real sigue pendiente.
+
+## Ajustes de apariencia ampliados
+
+Interlineado, opacidad, forma de cursor, scanlines, ligaduras y háptica se guardan con claves versionadas junto al tema. La vista previa identificada como demo refleja las opciones gráficas; la vibración queda guardada para la futura terminal y todavía no se ejecuta al teclear. La paleta copia colores al portapapeles. No hay un PTY ni terminal real en esta etapa y no se declara completado M1.

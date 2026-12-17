@@ -27,6 +27,8 @@ class PreferencesStore {
           success = await prefs.setString(key, value);
         } else if (value is double) {
           success = await prefs.setDouble(key, value);
+        } else if (value is bool) {
+          success = await prefs.setBool(key, value);
         } else {
           throw ArgumentError('Tipo de preferencia no admitido');
         }
@@ -56,20 +58,44 @@ class TokensController extends StateNotifier<BkTokens> {
   final PreferencesStore _store;
 
   static BkTokens _load(SharedPreferences? preferences) {
-    final name = preferences?.getString('appearance.seed.v1');
+    final name = preferences?.get('appearance.seed.v1');
     final seed = BkSeed.all.where((value) => value.name == name).firstOrNull ??
         BkSeed.fosforo;
-    final savedSize = preferences?.getDouble('appearance.fs.v1');
-    final fs = savedSize != null && savedSize.isFinite
-        ? savedSize.clamp(12 / 13, 17 / 13).toDouble()
-        : 1.0;
-    return BkTokens(seed: seed, fs: fs);
+    double number(String key, double fallback, double min, double max) {
+      final value = preferences?.get(key);
+      return value is double && value.isFinite
+          ? value.clamp(min, max).toDouble()
+          : fallback;
+    }
+    bool boolean(String key, bool fallback) {
+      final value = preferences?.get(key);
+      return value is bool ? value : fallback;
+    }
+    final cursorName = preferences?.get('appearance.cursor.v1');
+    final cursor = BkCursor.values.where((value) => value.name == cursorName).firstOrNull ?? BkCursor.block;
+    return BkTokens(
+      seed: seed,
+      fs: number('appearance.fs.v1', 1, 12 / 13, 17 / 13),
+      lh: number('appearance.lh.v1', 1.4, 1.2, 1.6),
+      op: number('appearance.op.v1', .94, .6, 1),
+      cursor: cursor,
+      scan: boolean('appearance.scan.v1', true),
+      ligatures: boolean('appearance.ligatures.v1', true),
+      haptics: boolean('appearance.haptics.v1', false),
+    );
   }
 
   void update(BkTokens tokens) {
+    final old = state;
     state = tokens;
-    _store.write('appearance.seed.v1', tokens.seed.name);
-    _store.write('appearance.fs.v1', tokens.fs);
+    if (old.seed.name != tokens.seed.name) _store.write('appearance.seed.v1', tokens.seed.name);
+    if (old.fs != tokens.fs) _store.write('appearance.fs.v1', tokens.fs);
+    if (old.lh != tokens.lh) _store.write('appearance.lh.v1', tokens.lh);
+    if (old.op != tokens.op) _store.write('appearance.op.v1', tokens.op);
+    if (old.cursor != tokens.cursor) _store.write('appearance.cursor.v1', tokens.cursor.name);
+    if (old.scan != tokens.scan) _store.write('appearance.scan.v1', tokens.scan);
+    if (old.ligatures != tokens.ligatures) _store.write('appearance.ligatures.v1', tokens.ligatures);
+    if (old.haptics != tokens.haptics) _store.write('appearance.haptics.v1', tokens.haptics);
   }
 }
 
@@ -78,7 +104,7 @@ class EngineController extends StateNotifier<String> {
   final PreferencesStore _store;
 
   static String _load(SharedPreferences? preferences) =>
-      preferences?.getString('engine.v1') == 'chroot' ? 'chroot' : 'proot';
+      preferences?.get('engine.v1') == 'chroot' ? 'chroot' : 'proot';
 
   void update(String value) {
     if (value != 'proot' && value != 'chroot') {

@@ -1,4 +1,7 @@
+import 'dart:ui' show FontFeature;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../state/app_state.dart';
@@ -47,11 +50,67 @@ class BkAppearance extends ConsumerWidget {
           max: 17,
           onChanged: (value) => update(tokens.copyWith(fs: value / 13)),
         ),
-        const SizedBox(height: 8),
-        Text(
-          'El interlineado, la opacidad, el cursor y los efectos de terminal estarán disponibles al integrar el núcleo.',
-          style: TextStyle(color: BkTokens.muted, fontSize: 12 * tokens.fs),
+        _AppearanceSlider(
+          label: 'Interlineado',
+          value: tokens.lh,
+          valueLabel: '×${tokens.lh.toStringAsFixed(2)}',
+          min: 1.2,
+          max: 1.6,
+          onChanged: (value) => update(tokens.copyWith(lh: value)),
         ),
+        _AppearanceSlider(
+          label: 'Opacidad del fondo',
+          value: tokens.op,
+          valueLabel: '${(tokens.op * 100).round()}%',
+          min: .6,
+          max: 1,
+          onChanged: (value) => update(tokens.copyWith(op: value)),
+        ),
+        const SizedBox(height: 12),
+        const Text('Cursor'),
+        const SizedBox(height: 8),
+        SizedBox(
+          width: double.infinity,
+          child: SegmentedButton<BkCursor>(
+            segments: const [
+              ButtonSegment(value: BkCursor.block, label: Text('Bloque')),
+              ButtonSegment(value: BkCursor.bar, label: Text('Barra')),
+              ButtonSegment(value: BkCursor.line, label: Text('Línea')),
+            ],
+            selected: {tokens.cursor},
+            onSelectionChanged: (value) => update(tokens.copyWith(cursor: value.first)),
+          ),
+        ),
+        SwitchListTile.adaptive(
+          contentPadding: EdgeInsets.zero,
+          title: const Text('Scanlines CRT'),
+          value: tokens.scan,
+          onChanged: (value) => update(tokens.copyWith(scan: value)),
+        ),
+        SwitchListTile.adaptive(
+          contentPadding: EdgeInsets.zero,
+          title: const Text('Ligaduras de fuente'),
+          value: tokens.ligatures,
+          onChanged: (value) => update(tokens.copyWith(ligatures: value)),
+        ),
+        SwitchListTile.adaptive(
+          contentPadding: EdgeInsets.zero,
+          title: const Text('Vibración al teclear'),
+          subtitle: const Text('Se aplicará al integrar la terminal'),
+          value: tokens.haptics,
+          onChanged: (value) => update(tokens.copyWith(haptics: value)),
+        ),
+        const SizedBox(height: 12),
+        _TerminalPreview(tokens: tokens),
+        const SizedBox(height: 16),
+        const Text('Paleta activa · toca para copiar'),
+        const SizedBox(height: 8),
+        Wrap(children: [
+          for (final color in [tokens.seed.accent, tokens.seed.secondary,
+            BkTokens.magenta, BkTokens.warn, BkTokens.error, BkTokens.ok,
+            BkTokens.info, BkTokens.text])
+            _PaletteColor(color: color),
+        ]),
         const SizedBox(height: 16),
         OutlinedButton(
           onPressed: () => update(const BkTokens()),
@@ -151,4 +210,102 @@ class _Dot extends StatelessWidget {
         height: 10,
         decoration: BoxDecoration(color: color, shape: BoxShape.circle),
       );
+}
+
+class _AppearanceSlider extends StatelessWidget {
+  const _AppearanceSlider({required this.label, required this.value, required this.valueLabel,
+    required this.min, required this.max, required this.onChanged});
+  final String label;
+  final double value, min, max;
+  final String valueLabel;
+  final ValueChanged<double> onChanged;
+
+  @override
+  Widget build(BuildContext context) => Column(children: [
+    Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+      Text(label),
+      Text(valueLabel, style: TextStyle(color: Theme.of(context).colorScheme.primary)),
+    ]),
+    Slider(value: value, min: min, max: max, onChanged: onChanged, semanticFormatterCallback: (_) => '$label $valueLabel'),
+  ]);
+}
+
+class _TerminalPreview extends StatelessWidget {
+  const _TerminalPreview({required this.tokens});
+  final BkTokens tokens;
+
+  @override
+  Widget build(BuildContext context) {
+    final cursor = switch (tokens.cursor) {
+      BkCursor.block => '▮',
+      BkCursor.bar => '▏',
+      BkCursor.line => '▁',
+    };
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(color: BkTokens.background, borderRadius: BorderRadius.circular(BkTokens.radius * .7)),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(BkTokens.radius * .7),
+        child: Stack(children: [
+          Container(
+            width: double.infinity,
+            color: tokens.seed.terminal.withValues(alpha: tokens.op),
+            padding: const EdgeInsets.all(12),
+            child: Text('bksh — demo\ndev@browknow:~\$ $cursor',
+              style: TextStyle(color: tokens.seed.accent, fontFamily: 'JetBrainsMono',
+                fontSize: 11 * tokens.fs, height: tokens.lh,
+                fontFeatures: [tokens.ligatures ? const FontFeature.enable('liga') : const FontFeature.disable('liga')])),
+          ),
+          if (tokens.scan)
+            Positioned.fill(child: IgnorePointer(child: RepaintBoundary(
+              child: CustomPaint(painter: _ScanlinePainter(color: BkTokens.background.withValues(alpha: .16))),
+            ))),
+        ]),
+      ),
+    );
+  }
+}
+
+class _ScanlinePainter extends CustomPainter {
+  const _ScanlinePainter({required this.color});
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()..color = color..strokeWidth = 1;
+    for (double y = 0; y < size.height; y += 3) {
+      canvas.drawLine(Offset(0, y), Offset(size.width, y), paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _ScanlinePainter oldDelegate) => oldDelegate.color != color;
+}
+
+class _PaletteColor extends StatelessWidget {
+  const _PaletteColor({required this.color});
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final hex = '#${(color.toARGB32() & 0xffffff).toRadixString(16).padLeft(6, '0').toUpperCase()}';
+    return Semantics(
+      button: true,
+      label: 'Copiar $hex',
+      child: InkWell(
+        onTap: () async {
+          try {
+            await Clipboard.setData(ClipboardData(text: hex));
+            if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$hex copiado')));
+          } catch (_) {
+            if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('No se pudo copiar el color')));
+          }
+        },
+        child: SizedBox(width: 44, height: 44, child: Center(child: Container(
+          width: 30, height: 22,
+          decoration: BoxDecoration(color: color, border: Border.all(color: BkTokens.border), borderRadius: BorderRadius.circular(7)),
+        ))),
+      ),
+    );
+  }
 }

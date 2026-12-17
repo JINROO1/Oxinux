@@ -19,11 +19,28 @@ class BkSeed {
   ];
 }
 
+enum BkCursor { block, bar, line }
+
 @immutable
 class BkTokens extends ThemeExtension<BkTokens> {
-  const BkTokens({this.seed = BkSeed.fosforo, this.fs = 1});
+  const BkTokens({
+    this.seed = BkSeed.fosforo,
+    this.fs = 1,
+    this.lh = 1.4,
+    this.op = .94,
+    this.cursor = BkCursor.block,
+    this.scan = true,
+    this.ligatures = true,
+    this.haptics = false,
+  });
   final BkSeed seed;
   final double fs;
+  final double lh;
+  final double op;
+  final BkCursor cursor;
+  final bool scan;
+  final bool ligatures;
+  final bool haptics;
   static const background = Color(0xff0a0f0d);
   static const surface = Color(0xff151e1a);
   static const elevated = Color(0xff1b2620);
@@ -38,8 +55,25 @@ class BkTokens extends ThemeExtension<BkTokens> {
   static const radius = 20.0;
 
   @override
-  BkTokens copyWith({BkSeed? seed, double? fs}) =>
-      BkTokens(seed: seed ?? this.seed, fs: fs ?? this.fs);
+  BkTokens copyWith({
+    BkSeed? seed,
+    double? fs,
+    double? lh,
+    double? op,
+    BkCursor? cursor,
+    bool? scan,
+    bool? ligatures,
+    bool? haptics,
+  }) => BkTokens(
+    seed: seed ?? this.seed,
+    fs: fs ?? this.fs,
+    lh: lh ?? this.lh,
+    op: op ?? this.op,
+    cursor: cursor ?? this.cursor,
+    scan: scan ?? this.scan,
+    ligatures: ligatures ?? this.ligatures,
+    haptics: haptics ?? this.haptics,
+  );
 
   @override
   BkTokens lerp(covariant BkTokens? other, double t) {
@@ -53,6 +87,12 @@ class BkTokens extends ThemeExtension<BkTokens> {
         Color.lerp(seed.terminal, other.seed.terminal, t)!,
       ),
       fs: fs + (other.fs - fs) * t,
+      lh: lh + (other.lh - lh) * t,
+      op: op + (other.op - op) * t,
+      cursor: t < .5 ? cursor : other.cursor,
+      scan: t < .5 ? scan : other.scan,
+      ligatures: t < .5 ? ligatures : other.ligatures,
+      haptics: t < .5 ? haptics : other.haptics,
     );
   }
 }
