@@ -34,16 +34,19 @@ class _BkLocalShellState extends State<BkLocalShell> {
   Future<void> _open() async {
     try {
       await (_initialization ??= RustLib.init());
-      final session = await openTerminal(
-          program: '/system/bin/sh', rows: 24, cols: 80);
+      final session =
+          await openTerminal(program: '/system/bin/sh', rows: 24, cols: 80);
       if (_disposed) {
         await session.close();
         return;
       }
       _session = session;
       _terminal.onOutput = (text) {
-        _writes = _writes.then((_) => session.write(data: utf8.encode(text)))
-            .catchError((Object error) { _showError('No se pudo enviar la entrada.'); });
+        _writes = _writes
+            .then((_) => session.write(data: utf8.encode(text)))
+            .catchError((Object error) {
+          _showError('No se pudo enviar la entrada.');
+        });
       };
       _terminal.onResize = (width, height, pixelWidth, pixelHeight) {
         if (width > 0 && height > 0) {
@@ -61,7 +64,8 @@ class _BkLocalShellState extends State<BkLocalShell> {
 
   Future<void> _readOutput(TerminalSession session) async {
     final bytes = StreamController<List<int>>();
-    final done = bytes.stream.transform(const Utf8Decoder(allowMalformed: true))
+    final done = bytes.stream
+        .transform(const Utf8Decoder(allowMalformed: true))
         .listen(_terminal.write);
     try {
       while (!_disposed) {

@@ -33,7 +33,9 @@ Future<void> main() async {
 final router = GoRouter(
   initialLocation: '/splash',
   routes: [
-    GoRoute(path: '/shell-local', builder: (context, state) => const BkLocalShell()),
+    GoRoute(
+        path: '/shell-local',
+        builder: (context, state) => const BkLocalShell()),
     for (final route in [
       'splash',
       'onboarding',

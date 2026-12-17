@@ -67,7 +67,8 @@ class _BkTerminalUnavailableState extends State<BkTerminalUnavailable> {
                       style:
                           TextStyle(color: BkTokens.muted, height: tokens.lh)),
                   const SizedBox(height: 16),
-                  if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) ...[
+                  if (!kIsWeb &&
+                      defaultTargetPlatform == TargetPlatform.android) ...[
                     OutlinedButton(
                         onPressed: () => context.push('/shell-local'),
                         child: const Text('Abrir shell local de Android')),
