@@ -45,4 +45,13 @@ jobs:
       - name: Build native bridge
         run: cargo build --locked --manifest-path rust/Cargo.toml -p bk-bridge
       - name: Exercise Dart to PTY round trip
-        run: flutter test tool_tests/bridge_integration_test.dart
+        shell: bash
+        run: |
+          set +e
+          flutter test tool_tests/bridge_integration_test.dart > bridge-test.log 2>&1
+          result=$?
+          cat bridge-test.log
+          if [ "$result" -ne 0 ]; then
+            python3 -c "from pathlib import Path; s=Path('bridge-test.log').read_text()[-3000:]; print('::error::'+s.replace('%','%25').replace(chr(13),'%0D').replace(chr(10),'%0A'))"
+          fi
+          exit "$result"
