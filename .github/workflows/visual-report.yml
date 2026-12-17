@@ -44,7 +44,16 @@ jobs:
           fi
           exit "$result"
       - name: Generar diffs sin gate de tolerancia
-        run: python3 tools/compare_visual.py
+        shell: bash
+        run: |
+          set +e
+          python3 tools/compare_visual.py > visual-diff.log 2>&1
+          result=$?
+          cat visual-diff.log
+          if [ "$result" -ne 0 ]; then
+            python3 -c "from pathlib import Path; s=Path('visual-diff.log').read_text()[-12000:]; print('::error::'+s.replace('%','%25').replace(chr(13),'%0D').replace(chr(10),'%0A'))"
+          fi
+          exit "$result"
       - name: Publicar informe visual
         uses: actions/upload-artifact@v4
         with:
