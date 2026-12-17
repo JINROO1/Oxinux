@@ -326,7 +326,8 @@ class _PaletteColor extends StatelessWidget {
     // Flutter 3.27 does not expose Color.toARGB32.
     // ignore: deprecated_member_use
     final argb = color.value;
-    final hex = '#${(argb & 0xffffff).toRadixString(16).padLeft(6, '0').toUpperCase()}';
+    final hex =
+        '#${(argb & 0xffffff).toRadixString(16).padLeft(6, '0').toUpperCase()}';
     return Semantics(
       button: true,
       label: 'Copiar $hex',
