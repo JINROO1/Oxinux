@@ -37,7 +37,10 @@ class CrateInfo {
     if (name == null) {
       throw ManifestException('Missing package name', fileName: fileName);
     }
-    return CrateInfo(packageName: name);
+    // Cargo uses [lib].name for the output (and normalizes hyphens by default).
+    final lib = toml.toMap()['lib'];
+    final libraryName = lib is Map ? lib['name'] : null;
+    return CrateInfo(packageName: libraryName ?? name.toString().replaceAll('-', '_'));
   }
 
   static CrateInfo load(String manifestDir) {
