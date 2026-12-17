@@ -44,3 +44,7 @@ La composición inicial incorpora logo, tarjeta de estado y CTA inspirados en el
 ## Estado inicial de instalación
 
 La pantalla de instalación muestra la distro, el motor seleccionado y las cuatro etapas en espera sin inventar URL, progreso ni métricas. El mirror no es seleccionable hasta disponer del manifiesto auténtico. La etiqueta compartida refleja el motor elegido en instalación, terminal, distros y ajustes; indica requisito de root, no una verificación de root. El instalador real y sus controles siguen pendientes de M3/M4.
+
+## Configuración Android versionada y APK de prueba
+
+Se generó la plataforma Android inicial mediante Flutter 3.27.4 en CI y se incorporó al repositorio con `minSdk = 26`, aplicación `dev.browknow.oxinux` y permiso INTERNET. CI ya no ejecuta `flutter create` para cada build y publica APK arm64 debug y release como artefactos de prueba. El release sigue firmado con la clave de depuración generada por el runner: **no es publicable ni una firma de producción**. El target/compile SDK siguen los valores de Flutter 3.27.4; será necesario actualizarlos y verificar compatibilidad antes del release. NDK, splits ABI, 16 KB y servicio foreground siguen pendientes.

@@ -12,4 +12,4 @@ La validación y compilación se ejecutarán en GitHub Actions. El workflow actu
 
 ## Plan y estado actual
 
-Véase [el plan de hitos](docs/PLAN.md). La base Flutter incluye navegación y selección de motor y tema en memoria; todavía no incluye núcleo, instalador, terminal real ni persistencia. La configuración Android se genera temporalmente en CI y no es una configuración de release de producción.
+Véase [el plan de hitos](docs/PLAN.md). La base Flutter incluye navegación y selección de motor y tema en memoria; todavía no incluye núcleo, instalador, terminal real ni persistencia. La configuración Android está versionada con minSdk 26. CI publica APK de prueba arm64; el build release usa firma de depuración y no es apto para distribución.

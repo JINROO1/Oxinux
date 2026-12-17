@@ -22,10 +22,6 @@ jobs:
           flutter-version: '3.27.4'
           channel: stable
           cache: true
-      - name: Preparar plataforma Android
-        run: |
-          flutter create --platforms=android --project-name oxinux .
-          rm -f test/widget_test.dart
       - run: flutter pub get
       - run: dart format --output=none --set-exit-if-changed lib test
       - name: Analizar Dart
@@ -59,48 +55,15 @@ jobs:
             done
           fi
           exit "$result"
-      - name: APK release arm64
+      - name: APK release arm64 (firma de desarrollo)
         run: flutter build apk --release --target-platform android-arm64
-
-  generate-android-once:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/arena/9f715bb7-oxinux'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v4
-      - uses: subosito/flutter-action@v2
+      - name: Publicar APK de prueba
+        uses: actions/upload-artifact@v4
         with:
-          flutter-version: '3.27.4'
-          channel: stable
-          cache: true
-      - name: Generar configuración Android inicial
-        run: |
-          flutter create --platforms=android --org dev.browknow --project-name oxinux .
-          python3 - <<'PY'
-          from pathlib import Path
-          files = list(Path('android/app').glob('build.gradle*'))
-          if len(files) != 1:
-              raise SystemExit('No se encontró la configuración Gradle de Android')
-          p = files[0]
-          text = p.read_text()
-          replacements = {
-              'minSdk = flutter.minSdkVersion': 'minSdk = 26',
-              'minSdkVersion flutter.minSdkVersion': 'minSdkVersion 26',
-          }
-          for old, new in replacements.items():
-              if old in text:
-                  p.write_text(text.replace(old, new))
-                  break
-          else:
-              raise SystemExit('No se encontró minSdk en Gradle')
-          PY
-      - name: Guardar configuración Android
-        run: |
-          git config user.name 'github-actions[bot]'
-          git config user.email 'github-actions[bot]@users.noreply.github.com'
-          git add android
-          if ! git diff --cached --quiet; then
-            git commit -m 'Add Android platform configuration'
-            git push origin HEAD:arena/9f715bb7-oxinux
-          fi
+          name: oxinux-arm64-apks-no-publicar
+          path: |
+            build/app/outputs/flutter-apk/app-debug.apk
+            build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+          retention-days: 14
+

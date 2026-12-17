@@ -8,3 +8,4 @@ android/local.properties
 node_modules/
 mockup-references/
 package-lock.json
+*.iml

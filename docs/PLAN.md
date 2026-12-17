@@ -39,4 +39,4 @@ El contrato visual es `DESIGN_CONTRACT.md` y la referencia es `reference/term.ht
 
 ## Infraestructura CI
 
-GitHub Actions ejecutará formato y análisis Dart, pruebas Flutter, formato/clippy/tests Rust y compilación Android conforme existan los componentes. Los goldens no se habilitarán como gate hasta disponer de referencias reproducibles y revisadas. Los workflows no simularán éxito de componentes ausentes. El proyecto Android de esta etapa se genera en el runner con `flutter create` antes del build; se sustituirá por configuración Android versionada al integrar NDK, ABIs, permisos y servicio.
+GitHub Actions ejecutará formato y análisis Dart, pruebas Flutter, formato/clippy/tests Rust y compilación Android conforme existan los componentes. Los goldens no se habilitarán como gate hasta disponer de referencias reproducibles y revisadas. Los workflows no simularán éxito de componentes ausentes. La configuración Android base está versionada con minSdk 26. La integración de NDK, ABIs, permisos del servicio y firma de producción sigue pendiente.
