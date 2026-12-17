@@ -43,6 +43,8 @@ class BkTokens extends ThemeExtension<BkTokens> {
   final bool haptics;
   static const background = Color(0xff0a0f0d);
   static const surface = Color(0xff151e1a);
+  static const surfaceLow = Color(0xff101714);
+  static const borderSubtle = Color(0xff24312a);
   static const elevated = Color(0xff1b2620);
   static const border = Color(0xff31423a);
   static const text = Color(0xffe9f5ee);

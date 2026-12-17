@@ -19,7 +19,9 @@ void main() {
       ..addFont(rootBundle.load('assets/fonts/SpaceGrotesk.ttf'));
     final monoFont = FontLoader('JetBrainsMono')
       ..addFont(rootBundle.load('assets/fonts/JetBrainsMono.ttf'));
-    await Future.wait([uiFont.load(), monoFont.load()]);
+    final iconFont = FontLoader('MaterialIcons')
+      ..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'));
+    await Future.wait([uiFont.load(), monoFont.load(), iconFont.load()]);
   });
 
   testWidgets('captura pantallas para informe visual', (tester) async {

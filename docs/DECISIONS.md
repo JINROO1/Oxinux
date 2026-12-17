@@ -72,3 +72,7 @@ Se añade la composición de terminal vacía con motor, viewport, scanlines y fi
 ## Validación del flujo M1
 
 Se añade una prueba del flujo de navegación con persistencia de motor y tema. El gesto Atrás vuelve de instalación a motor y de motor a bienvenida, evitando abandonar el flujo sin añadir chrome al mockup. El informe visual publica promedios diagnósticos por pantalla; no se eleva a gate ni se declara M1 completo sin validar referencias y tolerancia.
+
+## Comparación de Motor con referencia
+
+Se revisaron las capturas `s03-fosforo-1.00` del [informe diagnóstico de CI](https://github.com/JINROO1/Oxinux/actions/runs/50079331589): el CTA aparecía demasiado alto, la cabecera tenía escala/peso distintos y faltaban contenedores de iconos y badges. Se ajustan la composición, los tokens y el pie fijo con scroll para tamaños grandes. El harness de capturas carga Material Icons localmente; antes mostraba glifos cuadrados que no reflejaban el APK. La tarjeta mantiene «Root» en vez de «Root + Magisk», pues Magisk no es requisito universal para chroot. No se considera M1 aprobado sin revisar los nuevos diffs y el resto de pantallas.
