@@ -20,3 +20,7 @@ Se añade una base de navegación y tema, no una implementación fiel completa. 
 ## Fuentes y primitivas iniciales
 
 Se incorporan Space Grotesk y JetBrains Mono variables junto con sus licencias OFL desde el repositorio google/fonts. La familia de UI se configura localmente, sin depender de descarga en ejecución. El selector de motor incorpora tarjetas y CTA con gradiente basados en el mockup; todavía no incluye detección `su`, persistencia ni captura comparativa, y por sí solo no completa la pantalla de M1.
+
+## Pantalla de apariencia en M1
+
+Se sustituye la lista de semillas por una cuadrícula seleccionable y se añade escala de fuente y restablecimiento en memoria. Los controles de terminal aún no se ofrecen como funcionales: faltan el terminal real y la persistencia. La escala modifica la tipografía del tema y componentes adaptados; la fidelidad y accesibilidad de todas las pantallas aún requieren pruebas y goldens.
