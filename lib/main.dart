@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'screens/screens.dart';
+import 'screens/local_shell.dart';
 import 'state/app_state.dart';
 import 'theme/bk_theme.dart';
 import 'theme/bk_scroll_behavior.dart';
@@ -32,6 +33,7 @@ Future<void> main() async {
 final router = GoRouter(
   initialLocation: '/splash',
   routes: [
+    GoRoute(path: '/shell-local', builder: (context, state) => const BkLocalShell()),
     for (final route in [
       'splash',
       'onboarding',

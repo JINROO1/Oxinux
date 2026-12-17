@@ -98,3 +98,7 @@ La prueba de integración del bridge carga la biblioteca Rust de Linux en Dart, 
 ## Integración de compilación Android con cargokit
 
 La app incorpora una copia con licencia de cargokit correspondiente a fRB 2.7.0 y configura Gradle para compilar `bk_bridge`. CI verifica que los APK de prueba incluyen la biblioteca arm64. Esto no demuestra ejecución en un dispositivo ni soporte de páginas de 16 KB; tampoco convierte el shell local en BrowKnow/proot.
+
+## Shell local separado de BrowKnow
+
+Se incorpora xterm.dart 4.0.0 para renderizado ANSI e IME en una pantalla de shell local de Android, accesible con una acción explícita y rotulada como distinta de BrowKnow, proot y chroot. Esta sesión usa el PTY del bridge y `/system/bin/sh`; no instala una distro ni requiere root. El estado, integración visual, teclado, cierre y comportamiento del proceso en Android aún necesitan validación en dispositivo; xterm y sus dependencias requieren auditoría antes del release.

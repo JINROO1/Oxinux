@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 
 import '../theme/bk_theme.dart';
@@ -66,6 +67,15 @@ class _BkTerminalUnavailableState extends State<BkTerminalUnavailable> {
                       style:
                           TextStyle(color: BkTokens.muted, height: tokens.lh)),
                   const SizedBox(height: 16),
+                  if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) ...[
+                    OutlinedButton(
+                        onPressed: () => context.push('/shell-local'),
+                        child: const Text('Abrir shell local de Android')),
+                    const SizedBox(height: 8),
+                    const Text('No es BrowKnow ni utiliza proot o chroot.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: BkTokens.muted)),
+                  ],
                   OutlinedButton(
                       onPressed: () => context.go('/motor'),
                       child: const Text('Instalar una distro')),

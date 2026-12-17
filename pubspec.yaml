@@ -13,6 +13,7 @@ dependencies:
   shared_preferences: ^2.3.3
   google_fonts: ^6.2.1
   flutter_rust_bridge: 2.7.0
+  xterm: 4.0.0
 dev_dependencies:
   flutter_test:
     sdk: flutter
