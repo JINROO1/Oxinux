@@ -59,12 +59,26 @@ async function main() {
         const id = `s${String(n).padStart(2, '0')}`;
         const screen = page.locator(`#${id} .scr`);
         if (await screen.count() !== 1) throw new Error(`Pantalla ${id} ausente o duplicada`);
+        // Chromium rounds a screenshot clip outward at fractional CSS positions.
+        // Align the screen to the pixel grid before taking its 360×760 crop.
+        await screen.scrollIntoViewIfNeeded();
+        await screen.evaluate(el => {
+          const phone = el.closest('.phone');
+          phone.style.setProperty('transform', 'none', 'important');
+          const rect = el.getBoundingClientRect();
+          const dx = Math.round(rect.left) - rect.left;
+          const dy = Math.round(rect.top) - rect.top;
+          phone.style.setProperty('transform', `translate(${dx}px, ${dy}px)`, 'important');
+        });
         const box = await screen.boundingBox();
         if (!box || Math.abs(box.width - 360) > .01 || Math.abs(box.height - 760) > .01) {
           throw new Error(`Tamaño incorrecto de ${id}: ${JSON.stringify(box)}`);
         }
         const name = `${id}-${theme}-${scale.toFixed(2)}.png`;
         const bytes = await screen.screenshot({ path: path.join(out, name), animations: 'disabled' });
+        if (bytes.readUInt32BE(16) !== 360 || bytes.readUInt32BE(20) !== 760) {
+          throw new Error(`PNG de tamaño incorrecto: ${name}`);
+        }
         entries.push({ file: name, screen: id, theme, scale, width: 360, height: 760,
           sha256: crypto.createHash('sha256').update(bytes).digest('hex') });
       }
