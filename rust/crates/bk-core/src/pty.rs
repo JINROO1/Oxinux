@@ -113,6 +113,14 @@ mod tests {
 
     #[cfg(unix)]
     #[test]
+    fn terminate_and_reap_child() {
+        let mut session = Session::spawn("sh", &[], 24, 80).unwrap();
+        session.terminate().unwrap();
+        assert!(!session.wait().unwrap().success());
+    }
+
+    #[cfg(unix)]
+    #[test]
     fn shell_input_output_and_resize() {
         let mut session = Session::spawn("sh", &[], 24, 80).unwrap();
         assert!(session.resize(0, 80).is_err());
