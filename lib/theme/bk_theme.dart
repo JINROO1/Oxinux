@@ -70,11 +70,13 @@ ThemeData buildBkTheme(BkTokens tokens) {
       error: BkTokens.error,
     ),
     scaffoldBackgroundColor: BkTokens.background,
-    textTheme: _scaleTextTheme(base.textTheme.apply(
-      fontFamily: 'SpaceGrotesk',
-      bodyColor: BkTokens.text,
-      displayColor: BkTokens.text,
-    ), tokens.fs),
+    textTheme: _scaleTextTheme(
+        base.textTheme.apply(
+          fontFamily: 'SpaceGrotesk',
+          bodyColor: BkTokens.text,
+          displayColor: BkTokens.text,
+        ),
+        tokens.fs),
     extensions: [tokens],
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: BkTokens.surface,
@@ -90,6 +92,7 @@ TextTheme _scaleTextTheme(TextTheme theme, double factor) {
     if (style?.fontSize == null) return style;
     return style!.copyWith(fontSize: style.fontSize! * factor);
   }
+
   return theme.copyWith(
     displayLarge: scale(theme.displayLarge),
     displayMedium: scale(theme.displayMedium),
