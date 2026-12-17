@@ -48,3 +48,7 @@ La pantalla de instalación muestra la distro, el motor seleccionado y las cuatr
 ## Configuración Android versionada y APK de prueba
 
 Se generó la plataforma Android inicial mediante Flutter 3.27.4 en CI y se incorporó al repositorio con `minSdk = 26`, aplicación `dev.browknow.oxinux` y permiso INTERNET. CI ya no ejecuta `flutter create` para cada build y publica APK arm64 debug y release como artefactos de prueba. El release sigue firmado con la clave de depuración generada por el runner: **no es publicable ni una firma de producción**. El target/compile SDK siguen los valores de Flutter 3.27.4; será necesario actualizarlos y verificar compatibilidad antes del release. NDK, splits ABI, 16 KB y servicio foreground siguen pendientes.
+
+## Comparación visual diagnóstica
+
+CI genera capturas Flutter y las compara con las 64 referencias HTML, produciendo un informe con diferencias amplificadas y error medio por canal. No se define un umbral ni se considera un golden aprobado: el HTML contiene datos simulados, Flutter presenta estados incompletos y la comparación de insets y tipografía aún requiere revisión. El workflow falla si faltan imágenes o no tienen dimensiones esperadas, no por discrepancias visuales; el gate de fidelidad real sigue pendiente.

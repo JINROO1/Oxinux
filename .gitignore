@@ -9,3 +9,4 @@ node_modules/
 mockup-references/
 package-lock.json
 *.iml
+visual-report/

@@ -1,0 +1,42 @@
+name: Informe visual diagnóstico
+
+on:
+  pull_request:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.27.4'
+          channel: stable
+          cache: true
+      - name: Preparar dependencias
+        run: |
+          flutter pub get
+          npm install --no-save --ignore-scripts playwright@1.49.1
+          npx playwright install --with-deps chromium
+          python3 -m pip install --user Pillow==11.1.0
+      - name: Capturar HTML
+        run: node tools/render_mockup.cjs
+      - name: Capturar Flutter
+        run: flutter test tool_tests/visual_report_test.dart
+      - name: Generar diffs sin gate de tolerancia
+        run: python3 tools/compare_visual.py
+      - name: Publicar informe visual
+        uses: actions/upload-artifact@v4
+        with:
+          name: informe-visual-diagnostico
+          path: visual-report/
+          if-no-files-found: error
+          retention-days: 14
