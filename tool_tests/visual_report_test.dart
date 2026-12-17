@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:oxinux/screens/screens.dart';
 import 'package:oxinux/state/app_state.dart';
 import 'package:oxinux/theme/bk_theme.dart';
+import 'package:oxinux/theme/bk_scroll_behavior.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -55,6 +56,7 @@ void main() {
               key: boundaryKey,
               child: MaterialApp(
                 debugShowCheckedModeBanner: false,
+                scrollBehavior: const BkScrollBehavior(),
                 theme: buildBkTheme(tokens),
                 home: BkScreen(routes[screen]),
               ),

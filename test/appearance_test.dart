@@ -37,4 +37,30 @@ void main() {
     expect(container.read(tokensProvider).seed.name, 'Fósforo');
     expect(container.read(tokensProvider).fs, 1);
   });
+
+  testWidgets('controles actualizan cursor y scanlines', (tester) async {
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    await tester.pumpWidget(UncontrolledProviderScope(
+      container: container,
+      child: MaterialApp(
+        theme: buildBkTheme(const BkTokens()),
+        home: const Scaffold(body: SingleChildScrollView(child: BkAppearance())),
+      ),
+    ));
+    await tester.ensureVisible(find.text('Línea'));
+    await tester.tap(find.text('Línea'));
+    await tester.pumpAndSettle();
+    expect(container.read(tokensProvider).cursor, BkCursor.line);
+    await tester.ensureVisible(find.text('Scanlines CRT'));
+    await tester.tap(find.text('Scanlines CRT'));
+    await tester.pumpAndSettle();
+    expect(container.read(tokensProvider).scan, isFalse);
+    await tester.ensureVisible(find.text('Restablecer apariencia'));
+    await tester.tap(find.text('Restablecer apariencia'));
+    await tester.pumpAndSettle();
+    expect(container.read(tokensProvider).cursor, BkCursor.block);
+    expect(container.read(tokensProvider).scan, isTrue);
+  });
+
 }

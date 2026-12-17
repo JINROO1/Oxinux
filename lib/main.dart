@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'screens/screens.dart';
 import 'state/app_state.dart';
 import 'theme/bk_theme.dart';
+import 'theme/bk_scroll_behavior.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -52,6 +53,7 @@ class OxinuxApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return MaterialApp.router(
       title: 'BrowKnow',
+      scrollBehavior: const BkScrollBehavior(),
       builder: (context, child) {
         final error = ref.watch(persistenceErrorProvider);
         return Column(children: [

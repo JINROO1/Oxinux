@@ -56,3 +56,7 @@ CI genera capturas Flutter y las compara con las 64 referencias HTML, produciend
 ## Ajustes de apariencia ampliados
 
 Interlineado, opacidad, forma de cursor, scanlines, ligaduras y háptica se guardan con claves versionadas junto al tema. La vista previa identificada como demo refleja las opciones gráficas; la vibración queda guardada para la futura terminal y todavía no se ejecuta al teclear. La paleta copia colores al portapapeles. No hay un PTY ni terminal real en esta etapa y no se declara completado M1.
+
+## Scrollbars y controles de apariencia
+
+Se aplica un comportamiento de scroll compartido con scrollbar de 4 dp y color derivado del acento, también en las capturas Flutter del informe diagnóstico. Las pruebas comprueban el scroll y la interacción de cursor, scanlines y restablecimiento. La verificación visual y de accesibilidad en dispositivos reales sigue pendiente.

@@ -119,6 +119,11 @@ ThemeData buildBkTheme(BkTokens tokens) {
         ),
         tokens.fs),
     extensions: [tokens],
+    scrollbarTheme: ScrollbarThemeData(
+      thumbColor: WidgetStatePropertyAll(seed.accent.withValues(alpha: .35)),
+      thickness: const WidgetStatePropertyAll(4),
+      radius: const Radius.circular(8),
+    ),
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: BkTokens.surface,
       indicatorColor: seed.accent.withValues(alpha: .14),
