@@ -1,0 +1,22 @@
+name: Update Rust lock (temporary)
+on:
+  push:
+permissions:
+  contents: write
+jobs:
+  lock:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo update --manifest-path rust/Cargo.toml -p portable-pty --precise 0.9.0
+      - run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add rust/Cargo.lock
+          if ! git diff --cached --quiet; then
+            git commit -m 'Update portable PTY lockfile'
+            git push origin "HEAD:${{ github.ref_name }}"
+          fi

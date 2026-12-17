@@ -102,3 +102,5 @@ La app incorpora una copia con licencia de cargokit correspondiente a fRB 2.7.0 
 ## Shell local separado de BrowKnow
 
 Se incorpora xterm.dart 4.0.0 para renderizado ANSI e IME en una pantalla de shell local de Android, accesible con una acción explícita y rotulada como distinta de BrowKnow, proot y chroot. Esta sesión usa el PTY del bridge y `/system/bin/sh`; no instala una distro ni requiere root. El estado, integración visual, teclado, cierre y comportamiento del proceso en Android aún necesitan validación en dispositivo; xterm y sus dependencias requieren auditoría antes del release.
+
+La primera compilación Android de `portable-pty` 0.8.1 falló porque su dependencia `serial` arrastra `termios` 0.2.2, sin configuración Android. Se intenta actualizar a 0.9.0, que sustituye `serial` por `serial2`; esta actualización está sujeta a compilación y pruebas de CI, no se considera validada por el cambio de versión.
