@@ -10,6 +10,8 @@ permissions:
 
 jobs:
   report:
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -54,6 +56,19 @@ jobs:
             python3 -c "from pathlib import Path; s=Path('visual-diff.log').read_text()[-12000:]; print('::error::'+s.replace('%','%25').replace(chr(13),'%0D').replace(chr(10),'%0A'))"
           fi
           exit "$result"
+      - name: Preparar comparación temporal de motor
+        if: github.event_name == 'push' && github.ref == 'refs/heads/arena/9f715bb7-oxinux'
+        run: |
+          mkdir -p .visual-inspect
+          cp visual-report/html/s03-fosforo-1.00.png .visual-inspect/motor-html.png
+          cp visual-report/flutter/s03-fosforo-1.00.png .visual-inspect/motor-flutter.png
+          git config user.name 'github-actions[bot]'
+          git config user.email 'github-actions[bot]@users.noreply.github.com'
+          git add -f .visual-inspect
+          if ! git diff --cached --quiet; then
+            git commit -m 'Capture temporary motor comparison'
+            git push origin HEAD:arena/9f715bb7-oxinux
+          fi
       - name: Publicar informe visual
         uses: actions/upload-artifact@v4
         with:
