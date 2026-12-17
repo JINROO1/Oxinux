@@ -23,8 +23,9 @@ void main() {
     await tester.tap(find.text('Plasma'));
     await tester.pumpAndSettle();
     expect(container.read(tokensProvider).seed.name, 'Plasma');
-    container.read(tokensProvider.notifier).update(
-        container.read(tokensProvider).copyWith(fs: 1.2));
+    container
+        .read(tokensProvider.notifier)
+        .update(container.read(tokensProvider).copyWith(fs: 1.2));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Restablecer apariencia'));
     await tester.tap(find.text('Restablecer apariencia'));

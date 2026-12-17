@@ -32,9 +32,11 @@ class PreferencesStore {
         } else {
           throw ArgumentError('Tipo de preferencia no admitido');
         }
-        if (!success) throw StateError('El almacenamiento rechazó la escritura');
+        if (!success)
+          throw StateError('El almacenamiento rechazó la escritura');
       } catch (_) {
-        onError('No se pudieron guardar los ajustes. Revisa el almacenamiento.');
+        onError(
+            'No se pudieron guardar los ajustes. Revisa el almacenamiento.');
       }
     });
   }

@@ -62,7 +62,8 @@ class OxinuxApp extends ConsumerWidget {
                 bottom: false,
                 child: Padding(
                   padding: const EdgeInsets.all(8),
-                  child: Text(error, style: const TextStyle(color: BkTokens.background)),
+                  child: Text(error,
+                      style: const TextStyle(color: BkTokens.background)),
                 ),
               ),
             ),
