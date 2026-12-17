@@ -15,8 +15,15 @@ void main() {
     );
     first.read(engineProvider.notifier).update('chroot');
     first.read(tokensProvider.notifier).update(
-          BkTokens(seed: BkSeed.all[2], fs: 1.2, lh: 1.5, op: .7,
-            cursor: BkCursor.line, scan: false, ligatures: false, haptics: true),
+          BkTokens(
+              seed: BkSeed.all[2],
+              fs: 1.2,
+              lh: 1.5,
+              op: .7,
+              cursor: BkCursor.line,
+              scan: false,
+              ligatures: false,
+              haptics: true),
         );
     await first.read(preferencesStoreProvider).flush();
     first.dispose();

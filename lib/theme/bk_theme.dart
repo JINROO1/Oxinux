@@ -64,16 +64,17 @@ class BkTokens extends ThemeExtension<BkTokens> {
     bool? scan,
     bool? ligatures,
     bool? haptics,
-  }) => BkTokens(
-    seed: seed ?? this.seed,
-    fs: fs ?? this.fs,
-    lh: lh ?? this.lh,
-    op: op ?? this.op,
-    cursor: cursor ?? this.cursor,
-    scan: scan ?? this.scan,
-    ligatures: ligatures ?? this.ligatures,
-    haptics: haptics ?? this.haptics,
-  );
+  }) =>
+      BkTokens(
+        seed: seed ?? this.seed,
+        fs: fs ?? this.fs,
+        lh: lh ?? this.lh,
+        op: op ?? this.op,
+        cursor: cursor ?? this.cursor,
+        scan: scan ?? this.scan,
+        ligatures: ligatures ?? this.ligatures,
+        haptics: haptics ?? this.haptics,
+      );
 
   @override
   BkTokens lerp(covariant BkTokens? other, double t) {

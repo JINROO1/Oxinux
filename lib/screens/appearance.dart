@@ -78,7 +78,8 @@ class BkAppearance extends ConsumerWidget {
               ButtonSegment(value: BkCursor.line, label: Text('Línea')),
             ],
             selected: {tokens.cursor},
-            onSelectionChanged: (value) => update(tokens.copyWith(cursor: value.first)),
+            onSelectionChanged: (value) =>
+                update(tokens.copyWith(cursor: value.first)),
           ),
         ),
         SwitchListTile.adaptive(
@@ -106,9 +107,16 @@ class BkAppearance extends ConsumerWidget {
         const Text('Paleta activa · toca para copiar'),
         const SizedBox(height: 8),
         Wrap(children: [
-          for (final color in [tokens.seed.accent, tokens.seed.secondary,
-            BkTokens.magenta, BkTokens.warn, BkTokens.error, BkTokens.ok,
-            BkTokens.info, BkTokens.text])
+          for (final color in [
+            tokens.seed.accent,
+            tokens.seed.secondary,
+            BkTokens.magenta,
+            BkTokens.warn,
+            BkTokens.error,
+            BkTokens.ok,
+            BkTokens.info,
+            BkTokens.text
+          ])
             _PaletteColor(color: color),
         ]),
         const SizedBox(height: 16),
@@ -213,8 +221,13 @@ class _Dot extends StatelessWidget {
 }
 
 class _AppearanceSlider extends StatelessWidget {
-  const _AppearanceSlider({required this.label, required this.value, required this.valueLabel,
-    required this.min, required this.max, required this.onChanged});
+  const _AppearanceSlider(
+      {required this.label,
+      required this.value,
+      required this.valueLabel,
+      required this.min,
+      required this.max,
+      required this.onChanged});
   final String label;
   final double value, min, max;
   final String valueLabel;
@@ -222,12 +235,18 @@ class _AppearanceSlider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Column(children: [
-    Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-      Text(label),
-      Text(valueLabel, style: TextStyle(color: Theme.of(context).colorScheme.primary)),
-    ]),
-    Slider(value: value, min: min, max: max, onChanged: onChanged, semanticFormatterCallback: (_) => '$label $valueLabel'),
-  ]);
+        Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+          Text(label),
+          Text(valueLabel,
+              style: TextStyle(color: Theme.of(context).colorScheme.primary)),
+        ]),
+        Slider(
+            value: value,
+            min: min,
+            max: max,
+            onChanged: onChanged,
+            semanticFormatterCallback: (_) => '$label $valueLabel'),
+      ]);
 }
 
 class _TerminalPreview extends StatelessWidget {
@@ -243,7 +262,9 @@ class _TerminalPreview extends StatelessWidget {
     };
     return Container(
       width: double.infinity,
-      decoration: BoxDecoration(color: BkTokens.background, borderRadius: BorderRadius.circular(BkTokens.radius * .7)),
+      decoration: BoxDecoration(
+          color: BkTokens.background,
+          borderRadius: BorderRadius.circular(BkTokens.radius * .7)),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(BkTokens.radius * .7),
         child: Stack(children: [
@@ -252,13 +273,24 @@ class _TerminalPreview extends StatelessWidget {
             color: tokens.seed.terminal.withValues(alpha: tokens.op),
             padding: const EdgeInsets.all(12),
             child: Text('bksh — demo\ndev@browknow:~\$ $cursor',
-              style: TextStyle(color: tokens.seed.accent, fontFamily: 'JetBrainsMono',
-                fontSize: 11 * tokens.fs, height: tokens.lh,
-                fontFeatures: [tokens.ligatures ? const FontFeature.enable('liga') : const FontFeature.disable('liga')])),
+                style: TextStyle(
+                    color: tokens.seed.accent,
+                    fontFamily: 'JetBrainsMono',
+                    fontSize: 11 * tokens.fs,
+                    height: tokens.lh,
+                    fontFeatures: [
+                      tokens.ligatures
+                          ? const FontFeature.enable('liga')
+                          : const FontFeature.disable('liga')
+                    ])),
           ),
           if (tokens.scan)
-            Positioned.fill(child: IgnorePointer(child: RepaintBoundary(
-              child: CustomPaint(painter: _ScanlinePainter(color: BkTokens.background.withValues(alpha: .16))),
+            Positioned.fill(
+                child: IgnorePointer(
+                    child: RepaintBoundary(
+              child: CustomPaint(
+                  painter: _ScanlinePainter(
+                      color: BkTokens.background.withValues(alpha: .16))),
             ))),
         ]),
       ),
@@ -272,14 +304,17 @@ class _ScanlinePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final paint = Paint()..color = color..strokeWidth = 1;
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = 1;
     for (double y = 0; y < size.height; y += 3) {
       canvas.drawLine(Offset(0, y), Offset(size.width, y), paint);
     }
   }
 
   @override
-  bool shouldRepaint(covariant _ScanlinePainter oldDelegate) => oldDelegate.color != color;
+  bool shouldRepaint(covariant _ScanlinePainter oldDelegate) =>
+      oldDelegate.color != color;
 }
 
 class _PaletteColor extends StatelessWidget {
@@ -288,7 +323,8 @@ class _PaletteColor extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final hex = '#${(color.toARGB32() & 0xffffff).toRadixString(16).padLeft(6, '0').toUpperCase()}';
+    final hex =
+        '#${(color.toARGB32() & 0xffffff).toRadixString(16).padLeft(6, '0').toUpperCase()}';
     return Semantics(
       button: true,
       label: 'Copiar $hex',
@@ -296,15 +332,27 @@ class _PaletteColor extends StatelessWidget {
         onTap: () async {
           try {
             await Clipboard.setData(ClipboardData(text: hex));
-            if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$hex copiado')));
+            if (context.mounted)
+              ScaffoldMessenger.of(context)
+                  .showSnackBar(SnackBar(content: Text('$hex copiado')));
           } catch (_) {
-            if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('No se pudo copiar el color')));
+            if (context.mounted)
+              ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('No se pudo copiar el color')));
           }
         },
-        child: SizedBox(width: 44, height: 44, child: Center(child: Container(
-          width: 30, height: 22,
-          decoration: BoxDecoration(color: color, border: Border.all(color: BkTokens.border), borderRadius: BorderRadius.circular(7)),
-        ))),
+        child: SizedBox(
+            width: 44,
+            height: 44,
+            child: Center(
+                child: Container(
+              width: 30,
+              height: 22,
+              decoration: BoxDecoration(
+                  color: color,
+                  border: Border.all(color: BkTokens.border),
+                  borderRadius: BorderRadius.circular(7)),
+            ))),
       ),
     );
   }
