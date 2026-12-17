@@ -9,6 +9,7 @@ pub struct Session {
     child: Box<dyn Child + Send + Sync>,
     reader: Option<Box<dyn Read + Send>>,
     writer: Option<Box<dyn Write + Send>>,
+    reaped: bool,
 }
 
 impl Session {
@@ -25,15 +26,16 @@ impl Session {
         for arg in args {
             command.arg(arg);
         }
-        let child = pair.slave.spawn_command(command)?;
-        drop(pair.slave);
         let reader = pair.master.try_clone_reader()?;
         let writer = pair.master.take_writer()?;
+        let child = pair.slave.spawn_command(command)?;
+        drop(pair.slave);
         Ok(Self {
             master: pair.master,
             child,
             reader: Some(reader),
             writer: Some(writer),
+            reaped: false,
         })
     }
 
@@ -59,11 +61,31 @@ impl Session {
     }
 
     pub fn wait(&mut self) -> io::Result<portable_pty::ExitStatus> {
-        self.child.wait()
+        let status = self.child.wait()?;
+        self.reaped = true;
+        Ok(status)
     }
 
     pub fn terminate(&mut self) -> io::Result<()> {
         self.child.kill()
+    }
+}
+
+// Drop cleans up the immediate child only, not arbitrary descendant process groups.
+// Reaping may block briefly; do not destroy sessions on the UI thread.
+impl Drop for Session {
+    fn drop(&mut self) {
+        if !self.reaped {
+            match self.child.try_wait() {
+                Ok(Some(_)) => {}
+                Ok(None) => {
+                    if self.child.kill().is_ok() {
+                        let _ = self.child.wait();
+                    }
+                }
+                Err(_) => {}
+            }
+        }
     }
 }
 

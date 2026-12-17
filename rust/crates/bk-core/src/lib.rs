@@ -2,3 +2,4 @@
 
 pub mod ansi;
 pub mod pty;
+pub mod screen;

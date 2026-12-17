@@ -84,3 +84,7 @@ Cada captura Flutter parte de un árbol y contenedor de estado nuevos para imped
 ## Inicio de M2 con M1 aún abierto
 
 Se adelanta el núcleo de M2 en paralelo, sin declarar cumplida la salida de M1: `bk-core` incorpora una sesión PTY local real y decodificación incremental de eventos ANSI, ambas verificadas en CI de Linux. El parser aún no es un emulador de pantalla y no procesa todas las secuencias; no hay bridge generado, IME, integración Android ni sesión visible en Flutter. `portable-pty` 0.8.1 y `vte` 0.13.1 son dependencias iniciales fijadas; quedan pendientes auditoría de dependencias, builds Android y prueba en dispositivo. El comando se pasa como ejecutable y argumentos, no como cadena interpretada implícitamente por un shell.
+
+## Modelo de pantalla y ciclo de vida PTY iniciales
+
+El núcleo incluye una cuadrícula acotada con historial, cursor, saltos, borrado y una selección limitada de colores ANSI; captura secuencias parciales sin perder estado. Es un subconjunto, no un emulador VT completo: faltan ancho Unicode y combinantes, pantalla alternativa, colores extendidos, redimensionamiento del buffer y otras secuencias. No se presenta aún como terminal funcional en Flutter. El cierre de sesión intenta terminar y recoger el proceso hijo inmediato; no gestiona todavía grupos de procesos ni procesos descendientes y debe ejecutarse fuera del hilo de interfaz. CI usa `Cargo.lock`.
