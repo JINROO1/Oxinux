@@ -15,7 +15,7 @@ void main() {
     );
     first.read(engineProvider.notifier).update('chroot');
     first.read(tokensProvider.notifier).update(
-          const BkTokens(seed: BkSeed.all[2], fs: 1.2),
+          BkTokens(seed: BkSeed.all[2], fs: 1.2),
         );
     await first.read(preferencesStoreProvider).flush();
     first.dispose();
