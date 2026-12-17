@@ -58,6 +58,16 @@ jobs:
             done
           fi
           exit "$result"
+      - name: Diagnóstico de biblioteca debug
+        run: |
+          python3 - <<'PYCODE'
+          from pathlib import Path
+          import zipfile
+          files = [str(p) for p in Path('build').rglob('libbk_bridge.so')]
+          with zipfile.ZipFile('build/app/outputs/flutter-apk/app-debug.apk') as apk:
+              bundled = [p for p in apk.namelist() if 'bk_bridge' in p]
+          print(f'::notice::Bibliotecas generadas: {files}; APK: {bundled}')
+          PYCODE
       - name: APK release arm64 (firma de desarrollo)
         run: flutter build apk --release --target-platform android-arm64
       - name: Verificar biblioteca Rust arm64 en APKs
