@@ -10,3 +10,4 @@ mockup-references/
 package-lock.json
 *.iml
 visual-report/
+rust/target/

@@ -80,3 +80,7 @@ Se revisaron las capturas `s03-fosforo-1.00` del [informe diagnóstico de CI](ht
 ## Aislamiento y cobertura de capturas diagnósticas
 
 Cada captura Flutter parte de un árbol y contenedor de estado nuevos para impedir que el scroll o las preferencias temporales de otra combinación contaminen el informe. El comparador comprueba las 64 combinaciones únicas, metadatos y SHA-256 de las referencias HTML antes de comparar; estas comprobaciones validan integridad y cobertura, no equivalencia visual ni estados. La matriz sigue siendo diagnóstica: los estados simulados del HTML no se corresponden aún con estados funcionales de Flutter.
+
+## Inicio de M2 con M1 aún abierto
+
+Se adelanta el núcleo de M2 en paralelo, sin declarar cumplida la salida de M1: `bk-core` incorpora una sesión PTY local real y decodificación incremental de eventos ANSI, ambas verificadas en CI de Linux. El parser aún no es un emulador de pantalla y no procesa todas las secuencias; no hay bridge generado, IME, integración Android ni sesión visible en Flutter. `portable-pty` 0.8.1 y `vte` 0.13.1 son dependencias iniciales fijadas; quedan pendientes auditoría de dependencias, builds Android y prueba en dispositivo. El comando se pasa como ejecutable y argumentos, no como cadena interpretada implícitamente por un shell.
