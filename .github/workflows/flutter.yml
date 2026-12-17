@@ -27,7 +27,7 @@ jobs:
           targets: aarch64-linux-android,i686-linux-android,x86_64-linux-android
       - name: Instalar NDK y herramientas para 16 KB
         run: |
-          sdkmanager 'ndk;28.2.13676358' 'build-tools;35.0.0'
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'ndk;28.2.13676358' 'build-tools;35.0.0'
       - run: flutter pub get
       - name: Probar verificador ELF
         run: python3 -m unittest discover -s tools/tests -v
