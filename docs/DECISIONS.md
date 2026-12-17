@@ -94,3 +94,7 @@ El núcleo incluye una cuadrícula acotada con historial, cursor, saltos, borrad
 Se prepara una API fRB 2.7.0 con un handle opaco de PTY, lectura y escritura de bytes acotadas, redimensión y cierre explícito. La lectura bloqueante debe ejecutarse en un worker y usa un lock separado para permitir escritura o cierre concurrentes. La API ejecuta un programa local, no afirma iniciar BrowKnow ni proot; faltan empaquetado Android con cargokit, integración Flutter y validación en dispositivo. No acepta cadenas de comandos interpretadas implícitamente. El cierre solo controla el proceso hijo inmediato. Dart y Rust se fijan a la misma versión de fRB para evitar incompatibilidad de código generado.
 
 La prueba de integración del bridge carga la biblioteca Rust de Linux en Dart, abre `/bin/sh` por PTY, escribe y lee un marcador real y cierra la sesión. Esta prueba no demuestra funcionamiento en Android ni carga desde el APK; el empaquetado nativo y la interfaz continúan pendientes.
+
+## Integración de compilación Android con cargokit
+
+La app incorpora una copia con licencia de cargokit correspondiente a fRB 2.7.0 y configura Gradle para compilar `bk_bridge`. CI verifica que los APK de prueba incluyen la biblioteca arm64. Esto no demuestra ejecución en un dispositivo ni soporte de páginas de 16 KB; tampoco convierte el shell local en BrowKnow/proot.

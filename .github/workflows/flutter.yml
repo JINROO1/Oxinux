@@ -22,6 +22,9 @@ jobs:
           flutter-version: '3.27.4'
           channel: stable
           cache: true
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,i686-linux-android,x86_64-linux-android
       - run: flutter pub get
       - run: dart format --output=none --set-exit-if-changed lib test
       - name: Analizar Dart
@@ -57,6 +60,10 @@ jobs:
           exit "$result"
       - name: APK release arm64 (firma de desarrollo)
         run: flutter build apk --release --target-platform android-arm64
+      - name: Verificar biblioteca Rust arm64 en APKs
+        run: |
+          unzip -l build/app/outputs/flutter-apk/app-debug.apk | grep -F 'lib/arm64-v8a/libbk_bridge.so'
+          unzip -l build/app/outputs/flutter-apk/app-release.apk | grep -F 'lib/arm64-v8a/libbk_bridge.so'
       - name: Publicar APK de prueba
         uses: actions/upload-artifact@v4
         with:

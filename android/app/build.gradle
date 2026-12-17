@@ -40,3 +40,10 @@ android {
 flutter {
     source = "../.."
 }
+
+// Cargokit v2.7.0 snapshot from flutter_rust_bridge; builds the Rust bridge for APK ABIs.
+apply from: "../../third_party/cargokit/gradle/plugin.gradle"
+cargokit {
+    manifestDir = "../../rust/crates/bk-bridge"
+    libname = "bk_bridge"
+}

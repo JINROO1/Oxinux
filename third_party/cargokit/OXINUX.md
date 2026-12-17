@@ -1,0 +1,1 @@
+Vendored from flutter_rust_bridge v2.7.0, `frb_example/flutter_via_integrate/rust_builder/cargokit`, https://github.com/fzyzcjy/flutter_rust_bridge/tree/v2.7.0/frb_example/flutter_via_integrate/rust_builder/cargokit. License: see LICENSE. No changes made to upstream files. The Android app uses its Gradle plugin to build the Rust cdylib.
