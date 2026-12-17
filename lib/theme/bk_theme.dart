@@ -7,14 +7,14 @@ class BkSeed {
   final Color accent, secondary, ink, terminal;
 
   static const all = [
-    BkSeed('Fósforo', Color(0xff3bff8b), Color(0xff38e1ff),
-        Color(0xff03130a), Color(0xff0a120d)),
-    BkSeed('Ámbar CRT', Color(0xffffb020), Color(0xffff6a3d),
-        Color(0xff1a0e00), Color(0xff120e07)),
-    BkSeed('Plasma', Color(0xffff4fa3), Color(0xff9d6bff),
-        Color(0xff1a0410), Color(0xff120a10)),
-    BkSeed('Hielo', Color(0xff38e1ff), Color(0xff7cffb2),
-        Color(0xff031014), Color(0xff081014)),
+    BkSeed('Fósforo', Color(0xff3bff8b), Color(0xff38e1ff), Color(0xff03130a),
+        Color(0xff0a120d)),
+    BkSeed('Ámbar CRT', Color(0xffffb020), Color(0xffff6a3d), Color(0xff1a0e00),
+        Color(0xff120e07)),
+    BkSeed('Plasma', Color(0xffff4fa3), Color(0xff9d6bff), Color(0xff1a0410),
+        Color(0xff120a10)),
+    BkSeed('Hielo', Color(0xff38e1ff), Color(0xff7cffb2), Color(0xff031014),
+        Color(0xff081014)),
   ];
 }
 

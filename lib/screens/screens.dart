@@ -38,7 +38,8 @@ class BkScreen extends ConsumerWidget {
             Text(titles[route]!, style: theme.textTheme.headlineSmall),
             const SizedBox(height: 24),
             if (route == 'splash') ...[
-              const Text('El núcleo Rust y el bridge aún no están disponibles.'),
+              const Text(
+                  'El núcleo Rust y el bridge aún no están disponibles.'),
               const SizedBox(height: 16),
               FilledButton(
                 onPressed: () => context.go('/onboarding'),
@@ -108,9 +109,12 @@ class BkScreen extends ConsumerWidget {
               selectedIndex: index,
               onDestinationSelected: (value) => context.go('/${tabs[value]}'),
               destinations: const [
-                NavigationDestination(icon: Icon(Icons.terminal), label: 'Terminal'),
-                NavigationDestination(icon: Icon(Icons.folder_outlined), label: 'Distros'),
-                NavigationDestination(icon: Icon(Icons.palette_outlined), label: 'Temas'),
+                NavigationDestination(
+                    icon: Icon(Icons.terminal), label: 'Terminal'),
+                NavigationDestination(
+                    icon: Icon(Icons.folder_outlined), label: 'Distros'),
+                NavigationDestination(
+                    icon: Icon(Icons.palette_outlined), label: 'Temas'),
                 NavigationDestination(icon: Icon(Icons.tune), label: 'Ajustes'),
               ],
             ),
