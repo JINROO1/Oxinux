@@ -52,7 +52,9 @@ class BkScreen extends ConsumerWidget {
         body: SafeArea(
           child: route == 'terminal'
               ? BkTerminalUnavailable(engine: engine)
-              : ListView(
+              : route == 'motor'
+                  ? const BkMotorBody()
+                  : ListView(
                   padding: const EdgeInsets.all(18),
                   children: [
                     Text('// ${route.toUpperCase()}',
