@@ -6,9 +6,10 @@ class BkSeed {
   final String name;
   final Color accent, secondary, ink, terminal;
 
+  static const fosforo = BkSeed('Fósforo', Color(0xff3bff8b),
+      Color(0xff38e1ff), Color(0xff03130a), Color(0xff0a120d));
   static const all = [
-    BkSeed('Fósforo', Color(0xff3bff8b), Color(0xff38e1ff), Color(0xff03130a),
-        Color(0xff0a120d)),
+    fosforo,
     BkSeed('Ámbar CRT', Color(0xffffb020), Color(0xffff6a3d), Color(0xff1a0e00),
         Color(0xff120e07)),
     BkSeed('Plasma', Color(0xffff4fa3), Color(0xff9d6bff), Color(0xff1a0410),
@@ -20,7 +21,7 @@ class BkSeed {
 
 @immutable
 class BkTokens extends ThemeExtension<BkTokens> {
-  const BkTokens({this.seed = BkSeed.all[0], this.fs = 1});
+  const BkTokens({this.seed = BkSeed.fosforo, this.fs = 1});
   final BkSeed seed;
   final double fs;
   static const background = Color(0xff0a0f0d);
@@ -72,7 +73,7 @@ ThemeData buildBkTheme(BkTokens tokens) {
     extensions: [tokens],
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: BkTokens.surface,
-      indicatorColor: seed.accent.withOpacity(.14),
+      indicatorColor: seed.accent.withValues(alpha: .14),
     ),
   );
 }
