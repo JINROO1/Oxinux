@@ -36,27 +36,37 @@ class _BkOnboardingState extends State<BkOnboarding> {
                 children: const [
                   _WelcomePage(
                     title: 'Linux real,\nen tu bolsillo.',
-                    description: 'Instala BrowKnow Linux y úsala como una terminal nativa.',
+                    description:
+                        'Instala BrowKnow Linux y úsala como una terminal nativa.',
                     features: [
-                      _Feature(Icons.memory, 'Núcleo Rust', 'PTY y sesiones en un núcleo nativo'),
-                      _Feature(Icons.shield_outlined, 'proot o chroot', 'Sin root, o nativo si tu dispositivo lo tiene'),
-                      _Feature(Icons.palette_outlined, 'Hermosa y tuya', 'Temas CRT para personalizar tu terminal'),
+                      _Feature(Icons.memory, 'Núcleo Rust',
+                          'PTY y sesiones en un núcleo nativo'),
+                      _Feature(Icons.shield_outlined, 'proot o chroot',
+                          'Sin root, o nativo si tu dispositivo lo tiene'),
+                      _Feature(Icons.palette_outlined, 'Hermosa y tuya',
+                          'Temas CRT para personalizar tu terminal'),
                     ],
                   ),
                   _WelcomePage(
                     title: 'Elige tu motor.',
-                    description: 'Selecciona proot sin root o chroot para dispositivos con root verificado.',
+                    description:
+                        'Selecciona proot sin root o chroot para dispositivos con root verificado.',
                     features: [
-                      _Feature(Icons.shield_outlined, 'proot', 'Espacio de usuario sin modificar el sistema'),
-                      _Feature(Icons.bolt, 'chroot', 'Requiere root y confirmación explícita'),
+                      _Feature(Icons.shield_outlined, 'proot',
+                          'Espacio de usuario sin modificar el sistema'),
+                      _Feature(Icons.bolt, 'chroot',
+                          'Requiere root y confirmación explícita'),
                     ],
                   ),
                   _WelcomePage(
                     title: 'Hermosa y tuya.',
-                    description: 'Elige uno de los cuatro temas y ajusta el tamaño de la fuente.',
+                    description:
+                        'Elige uno de los cuatro temas y ajusta el tamaño de la fuente.',
                     features: [
-                      _Feature(Icons.palette_outlined, 'Temas CRT', 'Fósforo, Ámbar CRT, Plasma y Hielo'),
-                      _Feature(Icons.tune, 'Apariencia', 'Personaliza tu espacio de trabajo'),
+                      _Feature(Icons.palette_outlined, 'Temas CRT',
+                          'Fósforo, Ámbar CRT, Plasma y Hielo'),
+                      _Feature(Icons.tune, 'Apariencia',
+                          'Personaliza tu espacio de trabajo'),
                     ],
                   ),
                 ],
@@ -83,7 +93,9 @@ class _BkOnboardingState extends State<BkOnboarding> {
                           height: 6,
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(99),
-                            color: _index == i ? tokens.seed.accent : BkTokens.border,
+                            color: _index == i
+                                ? tokens.seed.accent
+                                : BkTokens.border,
                           ),
                         ),
                       ),
@@ -92,7 +104,8 @@ class _BkOnboardingState extends State<BkOnboarding> {
               ],
             ),
             const SizedBox(height: 8),
-            BkPrimaryButton(label: 'Comenzar', onPressed: () => context.go('/motor')),
+            BkPrimaryButton(
+                label: 'Comenzar', onPressed: () => context.go('/motor')),
             const SizedBox(height: 8),
             SizedBox(
               width: double.infinity,
@@ -109,7 +122,8 @@ class _BkOnboardingState extends State<BkOnboarding> {
 }
 
 class _WelcomePage extends StatelessWidget {
-  const _WelcomePage({required this.title, required this.description, required this.features});
+  const _WelcomePage(
+      {required this.title, required this.description, required this.features});
   final String title;
   final String description;
   final List<_Feature> features;
@@ -158,7 +172,9 @@ class _Feature extends StatelessWidget {
           child: Icon(icon, color: accent, size: 19),
         ),
         const SizedBox(width: 12),
-        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Expanded(
+            child:
+                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
           Text(description, style: const TextStyle(color: BkTokens.muted)),
         ])),
@@ -196,7 +212,11 @@ class _DemoTerminal extends StatelessWidget {
                 color: tokens.seed.accent,
                 fontFamily: 'JetBrainsMono',
                 fontSize: 10.5 * tokens.fs,
-                shadows: [Shadow(color: tokens.seed.accent.withValues(alpha: .35), blurRadius: 6)],
+                shadows: [
+                  Shadow(
+                      color: tokens.seed.accent.withValues(alpha: .35),
+                      blurRadius: 6)
+                ],
               )),
         ),
       ]),
