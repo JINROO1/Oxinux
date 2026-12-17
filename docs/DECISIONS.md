@@ -68,3 +68,7 @@ Las pantallas incluyen tarjetas de almacenamiento y núcleo explícitamente no d
 ## Terminal sin PTY
 
 Se añade la composición de terminal vacía con motor, viewport, scanlines y fila de teclas ocultable. Las teclas y la creación de sesión están deshabilitadas hasta contar con PTY; no se muestran procesos, arquitectura ni latencia inventados. Esta vista no implementa el IME ni sustituye el hito M2.
+
+## Validación del flujo M1
+
+Se añade una prueba del flujo de navegación con persistencia de motor y tema. El gesto Atrás vuelve de instalación a motor y de motor a bienvenida, evitando abandonar el flujo sin añadir chrome al mockup. El informe visual publica promedios diagnósticos por pantalla; no se eleva a gate ni se declara M1 completo sin validar referencias y tolerancia.

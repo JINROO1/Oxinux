@@ -37,7 +37,17 @@ class BkScreen extends ConsumerWidget {
       'distros': 'Tus sistemas',
       'ajustes': 'Ajustes',
     };
-    return Scaffold(
+    final previous = route == 'instalar'
+        ? '/motor'
+        : route == 'motor'
+            ? '/onboarding'
+            : null;
+    return PopScope<Object?>(
+      canPop: previous == null,
+      onPopInvokedWithResult: (didPop, result) {
+        if (!didPop && previous != null) context.go(previous);
+      },
+      child: Scaffold(
       body: SafeArea(
         child: route == 'terminal'
             ? BkTerminalUnavailable(engine: engine)
@@ -104,6 +114,7 @@ class BkScreen extends ConsumerWidget {
                 NavigationDestination(icon: Icon(Icons.tune), label: 'Ajustes'),
               ],
             ),
+      ),
     );
   }
 }

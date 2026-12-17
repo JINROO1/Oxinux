@@ -53,3 +53,11 @@ HTML contiene datos simulados y Flutter está incompleto; revisar insets, fuente
 Las diferencias se muestran amplificadas.</p><table><thead><tr><th>Pantalla / métrica</th><th>HTML</th>
 <th>Flutter</th><th>Diff</th></tr></thead><tbody>''' + ''.join(html_rows) + '</tbody></table></html>', encoding='utf-8')
 print(f'Comparaciones diagnósticas generadas: {len(rows)}')
+
+# Report diagnostics in CI, without assigning a pass threshold.
+grouped = {}
+for row in rows:
+    grouped.setdefault(row['file'][:3], []).append(row['mean_channel_error_percent'])
+for screen, values in sorted(grouped.items()):
+    average = sum(values) / len(values)
+    print(f'::notice::{screen}: error medio de canal {average:.3f}% (diagnóstico, no gate)')
