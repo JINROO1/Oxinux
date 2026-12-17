@@ -104,3 +104,7 @@ La app incorpora una copia con licencia de cargokit correspondiente a fRB 2.7.0 
 Se incorpora xterm.dart 4.0.0 para renderizado ANSI e IME en una pantalla de shell local de Android, accesible con una acción explícita y rotulada como distinta de BrowKnow, proot y chroot. Esta sesión usa el PTY del bridge y `/system/bin/sh`; no instala una distro ni requiere root. El estado, integración visual, teclado, cierre y comportamiento del proceso en Android aún necesitan validación en dispositivo; xterm y sus dependencias requieren auditoría antes del release.
 
 La primera compilación Android de `portable-pty` 0.8.1 falló porque su dependencia `serial` arrastra `termios` 0.2.2, sin configuración Android. Se intenta actualizar a 0.9.0, que sustituye `serial` por `serial2`; esta actualización está sujeta a compilación y pruebas de CI, no se considera validada por el cambio de versión.
+
+## Android 15 y páginas de 16 KB
+
+Se adopta NDK 28.2 y AGP 8.6.1/Gradle 8.7 según la [guía oficial de 16 KB](https://developer.android.com/guide/practices/page-sizes); se agrega auditoría estática por ELF64 y `zipalign` para los APKs. El plan y la evidencia están en `ANDROID_15.md`. Se mantienen limitaciones de dispositivo, firma, AAB y servicios foreground: una comprobación de alineación no demuestra funcionamiento en Android 15.

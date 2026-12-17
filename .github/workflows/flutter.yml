@@ -25,7 +25,12 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: aarch64-linux-android,i686-linux-android,x86_64-linux-android
+      - name: Instalar NDK y herramientas para 16 KB
+        run: |
+          sdkmanager 'ndk;28.2.13676358' 'build-tools;35.0.0'
       - run: flutter pub get
+      - name: Probar verificador ELF
+        run: python3 -m unittest discover -s tools/tests -v
       - run: dart format --output=none --set-exit-if-changed lib test
       - name: Analizar Dart
         shell: bash
@@ -83,6 +88,11 @@ jobs:
                   print(f'::error::Falta libbk_bridge.so en {kind}: {libraries}')
                   raise SystemExit(1)
           PYCODE
+      - name: Verificar alineación de 16 KB
+        run: |
+          python3 tools/check_elf_16k.py build/app/outputs/flutter-apk/app-debug.apk build/app/outputs/flutter-apk/app-release.apk
+          "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c -P 16 -v 4 build/app/outputs/flutter-apk/app-debug.apk
+          "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c -P 16 -v 4 build/app/outputs/flutter-apk/app-release.apk
       - name: Publicar APK de prueba
         uses: actions/upload-artifact@v4
         with:
