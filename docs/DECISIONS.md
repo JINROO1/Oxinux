@@ -88,3 +88,7 @@ Se adelanta el núcleo de M2 en paralelo, sin declarar cumplida la salida de M1:
 ## Modelo de pantalla y ciclo de vida PTY iniciales
 
 El núcleo incluye una cuadrícula acotada con historial, cursor, saltos, borrado y una selección limitada de colores ANSI; captura secuencias parciales sin perder estado. Es un subconjunto, no un emulador VT completo: faltan ancho Unicode y combinantes, pantalla alternativa, colores extendidos, redimensionamiento del buffer y otras secuencias. No se presenta aún como terminal funcional en Flutter. El cierre de sesión intenta terminar y recoger el proceso hijo inmediato; no gestiona todavía grupos de procesos ni procesos descendientes y debe ejecutarse fuera del hilo de interfaz. CI usa `Cargo.lock`.
+
+## Bridge inicial de terminal
+
+Se prepara una API fRB 2.7.0 con un handle opaco de PTY, lectura y escritura de bytes acotadas, redimensión y cierre explícito. La lectura bloqueante debe ejecutarse en un worker y usa un lock separado para permitir escritura o cierre concurrentes. La API ejecuta un programa local, no afirma iniciar BrowKnow ni proot; faltan empaquetado Android con cargokit, integración Flutter y validación en dispositivo. No acepta cadenas de comandos interpretadas implícitamente. El cierre solo controla el proceso hijo inmediato. Dart y Rust se fijan a la misma versión de fRB para evitar incompatibilidad de código generado.

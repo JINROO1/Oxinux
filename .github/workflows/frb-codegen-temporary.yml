@@ -1,0 +1,37 @@
+name: Generate FRB bindings (temporary)
+on:
+  push:
+permissions:
+  contents: write
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.27.4'
+          channel: stable
+          cache: true
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt
+      - name: Generate bridge and format
+        run: |
+          flutter pub get
+          cargo install flutter_rust_bridge_codegen --version 2.7.0 --locked
+          flutter_rust_bridge_codegen generate
+          cd rust
+          cargo generate-lockfile
+          cargo fmt --all
+      - name: Save generated sources on current branch
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add rust lib/src/rust
+          if ! git diff --cached --quiet; then
+            git commit -m 'Generate flutter rust bridge bindings'
+            git push origin "HEAD:${{ github.ref_name }}"
+          fi
