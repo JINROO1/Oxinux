@@ -38,7 +38,8 @@ void main() {
       'ajustes',
     ];
     const names = ['fosforo', 'ambar', 'plasma', 'hielo'];
-    final output = Directory('visual-report/flutter')..createSync(recursive: true);
+    final output = Directory('visual-report/flutter')
+      ..createSync(recursive: true);
     final container = ProviderContainer();
     addTearDown(container.dispose);
     final boundaryKey = GlobalKey();
@@ -65,8 +66,10 @@ void main() {
           final bytes = await tester.runAsync(() async {
             final image = await boundary.toImage(pixelRatio: 1);
             try {
-              final data = await image.toByteData(format: ui.ImageByteFormat.png);
-              if (data == null) throw StateError('No se pudo codificar la captura');
+              final data =
+                  await image.toByteData(format: ui.ImageByteFormat.png);
+              if (data == null)
+                throw StateError('No se pudo codificar la captura');
               return data.buffer.asUint8List();
             } finally {
               image.dispose();
