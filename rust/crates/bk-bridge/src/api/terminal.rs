@@ -49,7 +49,7 @@ impl TerminalSession {
         let count = match reader.read(&mut buffer) {
             Ok(count) => count,
             // Linux PTY masters report EIO when the slave has closed.
-            #[cfg(target_os = "linux")]
+            #[cfg(any(target_os = "linux", target_os = "android"))]
             Err(error) if error.raw_os_error() == Some(5) => 0,
             Err(error) => return Err(error.into()),
         };
