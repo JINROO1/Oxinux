@@ -72,6 +72,7 @@ ThemeData buildBkTheme(BkTokens tokens) {
     scaffoldBackgroundColor: BkTokens.background,
     textTheme: base.textTheme.apply(
       fontFamily: 'SpaceGrotesk',
+      fontSizeFactor: tokens.fs,
       bodyColor: BkTokens.text,
       displayColor: BkTokens.text,
     ),

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../state/app_state.dart';
 import '../theme/bk_theme.dart';
 import '../widgets/bk_controls.dart';
+import 'appearance.dart';
 
 /// Initial navigation shell; no installation or terminal operation is simulated.
 class BkScreen extends ConsumerWidget {
@@ -95,14 +96,7 @@ class BkScreen extends ConsumerWidget {
                 const Text('chroot requiere root verificado.',
                     style: TextStyle(color: BkTokens.warn)),
             ] else if (route == 'apariencia') ...[
-              for (final seed in BkSeed.all)
-                ListTile(
-                  leading: CircleAvatar(backgroundColor: seed.accent),
-                  title: Text(seed.name),
-                  selected: ref.watch(tokensProvider).seed.name == seed.name,
-                  onTap: () => ref.read(tokensProvider.notifier).state =
-                      ref.read(tokensProvider).copyWith(seed: seed),
-                ),
+              const BkAppearance(),
             ] else if (route == 'distros') ...[
               const Text('La gestión de distros aún no está disponible.'),
               TextButton(
