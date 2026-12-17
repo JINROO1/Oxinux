@@ -21,8 +21,12 @@ pub fn open_terminal(program: String, rows: u16, cols: u16) -> Result<TerminalSe
         bail!("invalid executable path");
     }
     let mut session = Session::spawn(&program, &[], rows, cols)?;
-    let reader = session.take_reader().ok_or_else(|| anyhow!("missing reader"))?;
-    let writer = session.take_writer().ok_or_else(|| anyhow!("missing writer"))?;
+    let reader = session
+        .take_reader()
+        .ok_or_else(|| anyhow!("missing reader"))?;
+    let writer = session
+        .take_writer()
+        .ok_or_else(|| anyhow!("missing writer"))?;
     Ok(TerminalSession {
         session: Mutex::new(session),
         reader: Mutex::new(reader),
@@ -38,7 +42,10 @@ impl TerminalSession {
             bail!("read size out of range");
         }
         let mut buffer = vec![0; size];
-        let mut reader = self.reader.lock().map_err(|_| anyhow!("reader lock poisoned"))?;
+        let mut reader = self
+            .reader
+            .lock()
+            .map_err(|_| anyhow!("reader lock poisoned"))?;
         let count = match reader.read(&mut buffer) {
             Ok(count) => count,
             // Linux PTY masters report EIO when the slave has closed.
@@ -54,20 +61,29 @@ impl TerminalSession {
         if data.len() > MAX_CHUNK {
             bail!("write size out of range");
         }
-        let mut writer = self.writer.lock().map_err(|_| anyhow!("writer lock poisoned"))?;
+        let mut writer = self
+            .writer
+            .lock()
+            .map_err(|_| anyhow!("writer lock poisoned"))?;
         writer.write_all(&data)?;
         writer.flush()?;
         Ok(())
     }
 
     pub fn resize(&self, rows: u16, cols: u16) -> Result<()> {
-        let session = self.session.lock().map_err(|_| anyhow!("session lock poisoned"))?;
+        let session = self
+            .session
+            .lock()
+            .map_err(|_| anyhow!("session lock poisoned"))?;
         session.resize(rows, cols)
     }
 
     /// Terminate and reap the immediate child; descendants are not managed yet.
     pub fn close(&self) -> Result<()> {
-        let mut session = self.session.lock().map_err(|_| anyhow!("session lock poisoned"))?;
+        let mut session = self
+            .session
+            .lock()
+            .map_err(|_| anyhow!("session lock poisoned"))?;
         session.terminate()?;
         session.wait()?;
         Ok(())
