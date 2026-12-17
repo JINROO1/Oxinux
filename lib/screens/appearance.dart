@@ -323,8 +323,10 @@ class _PaletteColor extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final hex =
-        '#${(color.toARGB32() & 0xffffff).toRadixString(16).padLeft(6, '0').toUpperCase()}';
+    // Flutter 3.27 does not expose Color.toARGB32.
+    // ignore: deprecated_member_use
+    final argb = color.value;
+    final hex = '#${(argb & 0xffffff).toRadixString(16).padLeft(6, '0').toUpperCase()}';
     return Semantics(
       button: true,
       label: 'Copiar $hex',
@@ -332,13 +334,15 @@ class _PaletteColor extends StatelessWidget {
         onTap: () async {
           try {
             await Clipboard.setData(ClipboardData(text: hex));
-            if (context.mounted)
+            if (context.mounted) {
               ScaffoldMessenger.of(context)
                   .showSnackBar(SnackBar(content: Text('$hex copiado')));
+            }
           } catch (_) {
-            if (context.mounted)
+            if (context.mounted) {
               ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(content: Text('No se pudo copiar el color')));
+            }
           }
         },
         child: SizedBox(

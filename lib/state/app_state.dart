@@ -93,19 +93,30 @@ class TokensController extends StateNotifier<BkTokens> {
   void update(BkTokens tokens) {
     final old = state;
     state = tokens;
-    if (old.seed.name != tokens.seed.name)
+    if (old.seed.name != tokens.seed.name) {
       _store.write('appearance.seed.v1', tokens.seed.name);
-    if (old.fs != tokens.fs) _store.write('appearance.fs.v1', tokens.fs);
-    if (old.lh != tokens.lh) _store.write('appearance.lh.v1', tokens.lh);
-    if (old.op != tokens.op) _store.write('appearance.op.v1', tokens.op);
-    if (old.cursor != tokens.cursor)
+    }
+    if (old.fs != tokens.fs) {
+      _store.write('appearance.fs.v1', tokens.fs);
+    }
+    if (old.lh != tokens.lh) {
+      _store.write('appearance.lh.v1', tokens.lh);
+    }
+    if (old.op != tokens.op) {
+      _store.write('appearance.op.v1', tokens.op);
+    }
+    if (old.cursor != tokens.cursor) {
       _store.write('appearance.cursor.v1', tokens.cursor.name);
-    if (old.scan != tokens.scan)
+    }
+    if (old.scan != tokens.scan) {
       _store.write('appearance.scan.v1', tokens.scan);
-    if (old.ligatures != tokens.ligatures)
+    }
+    if (old.ligatures != tokens.ligatures) {
       _store.write('appearance.ligatures.v1', tokens.ligatures);
-    if (old.haptics != tokens.haptics)
+    }
+    if (old.haptics != tokens.haptics) {
       _store.write('appearance.haptics.v1', tokens.haptics);
+    }
   }
 }
 
