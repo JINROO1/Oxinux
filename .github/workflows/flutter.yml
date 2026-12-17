@@ -22,7 +22,22 @@ jobs:
         run: flutter create --platforms=android --project-name oxinux .
       - run: flutter pub get
       - run: dart format --output=none --set-exit-if-changed lib test
-      - run: flutter analyze --fatal-infos
+      - name: Analizar Dart
+        shell: bash
+        run: |
+          set +e
+          flutter analyze --fatal-infos > analysis.log 2>&1
+          result=$?
+          cat analysis.log
+          if [ "$result" -ne 0 ]; then
+            while IFS= read -r line; do
+              line=${line//'%'/'%25'}
+              line=${line//$'\r'/'%0D'}
+              line=${line//$'\n'/'%0A'}
+              echo "::error::$line"
+            done < analysis.log
+          fi
+          exit "$result"
       - run: flutter test
       - name: APK debug arm64
         run: flutter build apk --debug --target-platform android-arm64
