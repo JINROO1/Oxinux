@@ -55,6 +55,11 @@ class _BkLocalShellState extends State<BkLocalShell> {
           });
         }
       };
+      if (_terminal.viewWidth > 0 && _terminal.viewHeight > 0) {
+        await session.resize(
+            rows: _terminal.viewHeight, cols: _terminal.viewWidth);
+      }
+      if (_disposed) return;
       setState(() => _starting = false);
       await _readOutput(session);
     } catch (_) {
@@ -64,7 +69,7 @@ class _BkLocalShellState extends State<BkLocalShell> {
 
   Future<void> _readOutput(TerminalSession session) async {
     final bytes = StreamController<List<int>>();
-    final done = bytes.stream
+    bytes.stream
         .transform(const Utf8Decoder(allowMalformed: true))
         .listen(_terminal.write);
     try {
@@ -78,7 +83,6 @@ class _BkLocalShellState extends State<BkLocalShell> {
       }
     } finally {
       await bytes.close();
-      await done.asFuture<void>();
     }
   }
 
