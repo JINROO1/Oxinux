@@ -26,15 +26,23 @@ class _BkTerminalUnavailableState extends State<BkTerminalUnavailable> {
           border: Border(bottom: BorderSide(color: BkTokens.border)),
         ),
         child: Row(children: [
-          Text('Sin sesión', style: TextStyle(
-            color: BkTokens.muted, fontFamily: 'JetBrainsMono', fontSize: 12 * tokens.fs)),
+          Text('Sin sesión',
+              style: TextStyle(
+                  color: BkTokens.muted,
+                  fontFamily: 'JetBrainsMono',
+                  fontSize: 12 * tokens.fs)),
           const Spacer(),
-          const IconButton(onPressed: null, tooltip: 'Nueva sesión no disponible', icon: Icon(Icons.add)),
+          const IconButton(
+              onPressed: null,
+              tooltip: 'Nueva sesión no disponible',
+              icon: Icon(Icons.add)),
         ]),
       ),
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-        child: Align(alignment: Alignment.centerLeft, child: BkEngineBadge(engine: widget.engine)),
+        child: Align(
+            alignment: Alignment.centerLeft,
+            child: BkEngineBadge(engine: widget.engine)),
       ),
       Expanded(
         child: Container(
@@ -44,23 +52,30 @@ class _BkTerminalUnavailableState extends State<BkTerminalUnavailable> {
             Center(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.all(20),
-                child: SelectionArea(child: Column(mainAxisSize: MainAxisSize.min, children: [
+                child: SelectionArea(
+                    child: Column(mainAxisSize: MainAxisSize.min, children: [
                   Icon(Icons.terminal, size: 38, color: tokens.seed.accent),
                   const SizedBox(height: 16),
-                  Text('No hay sesión activa', textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.titleMedium),
+                  Text('No hay sesión activa',
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.titleMedium),
                   const SizedBox(height: 8),
-                  Text('La terminal aún no está disponible: falta el núcleo Rust.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(color: BkTokens.muted, height: tokens.lh)),
+                  Text(
+                      'La terminal aún no está disponible: falta el núcleo Rust.',
+                      textAlign: TextAlign.center,
+                      style:
+                          TextStyle(color: BkTokens.muted, height: tokens.lh)),
                   const SizedBox(height: 16),
-                  OutlinedButton(onPressed: () => context.go('/motor'),
-                    child: const Text('Instalar una distro')),
+                  OutlinedButton(
+                      onPressed: () => context.go('/motor'),
+                      child: const Text('Instalar una distro')),
                 ])),
               ),
             ),
             if (tokens.scan)
-              const Positioned.fill(child: IgnorePointer(child: RepaintBoundary(
+              const Positioned.fill(
+                  child: IgnorePointer(
+                      child: RepaintBoundary(
                 child: CustomPaint(painter: _Scanlines()),
               ))),
           ]),
@@ -68,18 +83,38 @@ class _BkTerminalUnavailableState extends State<BkTerminalUnavailable> {
       ),
       if (_showKeys)
         Row(children: [
-          Expanded(child: SizedBox(height: 52, child: ListView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-            children: [
-              for (final key in const ['ESC', '⇥', 'CTRL', 'ALT', '⏎', '←', '↑', '↓', '→', 'Pegar'])
-                Padding(padding: const EdgeInsets.only(right: 4), child: OutlinedButton(
-                  onPressed: null,
-                  style: OutlinedButton.styleFrom(minimumSize: const Size(44, 44), padding: const EdgeInsets.symmetric(horizontal: 8)),
-                  child: Text(key),
-                )),
-            ],
-          ))),
+          Expanded(
+              child: SizedBox(
+                  height: 52,
+                  child: ListView(
+                    scrollDirection: Axis.horizontal,
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    children: [
+                      for (final key in const [
+                        'ESC',
+                        '⇥',
+                        'CTRL',
+                        'ALT',
+                        '⏎',
+                        '←',
+                        '↑',
+                        '↓',
+                        '→',
+                        'Pegar'
+                      ])
+                        Padding(
+                            padding: const EdgeInsets.only(right: 4),
+                            child: OutlinedButton(
+                              onPressed: null,
+                              style: OutlinedButton.styleFrom(
+                                  minimumSize: const Size(44, 44),
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 8)),
+                              child: Text(key),
+                            )),
+                    ],
+                  ))),
           IconButton(
             tooltip: 'Ocultar teclas',
             onPressed: () => setState(() => _showKeys = false),
@@ -101,7 +136,9 @@ class _Scanlines extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final paint = Paint()..color = BkTokens.background.withValues(alpha: .16)..strokeWidth = 1;
+    final paint = Paint()
+      ..color = BkTokens.background.withValues(alpha: .16)
+      ..strokeWidth = 1;
     for (double y = 0; y < size.height; y += 3) {
       canvas.drawLine(Offset(0, y), Offset(size.width, y), paint);
     }

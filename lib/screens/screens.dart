@@ -42,51 +42,52 @@ class BkScreen extends ConsumerWidget {
         child: route == 'terminal'
             ? BkTerminalUnavailable(engine: engine)
             : ListView(
-          padding: const EdgeInsets.all(18),
-          children: [
-            Text('// ${route.toUpperCase()}',
-                style: TextStyle(color: theme.colorScheme.primary)),
-            const SizedBox(height: 8),
-            Text(titles[route]!, style: theme.textTheme.headlineSmall),
-            const SizedBox(height: 24),
-            if (route == 'motor') ...[
-              const Text('Podrás cambiarlo luego en Ajustes → Núcleo.'),
-              const SizedBox(height: 16),
-              for (final option in ['proot', 'chroot']) ...[
-                BkEngineCard(
-                  name: option,
-                  selected: engine == option,
-                  onTap: () => ref.read(engineProvider.notifier).update(option),
-                ),
-                const SizedBox(height: 12),
-              ],
-              if (engine == 'chroot') ...[
-                const Text(
-                  'chroot necesita root verificado. Se comprobará con su antes de instalar.',
-                  style: TextStyle(color: BkTokens.warn),
-                ),
-                const SizedBox(height: 12),
-              ],
-              BkPrimaryButton(
-                label: 'Continuar con $engine',
-                onPressed: () => context.go('/instalar'),
+                padding: const EdgeInsets.all(18),
+                children: [
+                  Text('// ${route.toUpperCase()}',
+                      style: TextStyle(color: theme.colorScheme.primary)),
+                  const SizedBox(height: 8),
+                  Text(titles[route]!, style: theme.textTheme.headlineSmall),
+                  const SizedBox(height: 24),
+                  if (route == 'motor') ...[
+                    const Text('Podrás cambiarlo luego en Ajustes → Núcleo.'),
+                    const SizedBox(height: 16),
+                    for (final option in ['proot', 'chroot']) ...[
+                      BkEngineCard(
+                        name: option,
+                        selected: engine == option,
+                        onTap: () =>
+                            ref.read(engineProvider.notifier).update(option),
+                      ),
+                      const SizedBox(height: 12),
+                    ],
+                    if (engine == 'chroot') ...[
+                      const Text(
+                        'chroot necesita root verificado. Se comprobará con su antes de instalar.',
+                        style: TextStyle(color: BkTokens.warn),
+                      ),
+                      const SizedBox(height: 12),
+                    ],
+                    BkPrimaryButton(
+                      label: 'Continuar con $engine',
+                      onPressed: () => context.go('/instalar'),
+                    ),
+                  ] else if (route == 'instalar') ...[
+                    BkInstall(engine: engine),
+                  ] else if (route == 'ajustes') ...[
+                    const BkSettings(),
+                  ] else if (route == 'apariencia') ...[
+                    const BkAppearance(),
+                  ] else if (route == 'distros') ...[
+                    BkDistroOverview(engine: engine),
+                  ] else ...[
+                    BkEngineBadge(engine: engine),
+                    const SizedBox(height: 12),
+                    const Text(
+                        'La terminal aún no está disponible: falta el núcleo Rust.'),
+                  ],
+                ],
               ),
-            ] else if (route == 'instalar') ...[
-              BkInstall(engine: engine),
-            ] else if (route == 'ajustes') ...[
-              const BkSettings(),
-            ] else if (route == 'apariencia') ...[
-              const BkAppearance(),
-            ] else if (route == 'distros') ...[
-              BkDistroOverview(engine: engine),
-            ] else ...[
-              BkEngineBadge(engine: engine),
-              const SizedBox(height: 12),
-              const Text(
-                  'La terminal aún no está disponible: falta el núcleo Rust.'),
-            ],
-          ],
-        ),
       ),
       bottomNavigationBar: index < 0
           ? null
