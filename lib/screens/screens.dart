@@ -98,7 +98,8 @@ class BkScreen extends ConsumerWidget {
             ] else ...[
               BkEngineBadge(engine: engine),
               const SizedBox(height: 12),
-              const Text('La terminal aún no está disponible: falta el núcleo Rust.'),
+              const Text(
+                  'La terminal aún no está disponible: falta el núcleo Rust.'),
             ],
           ],
         ),

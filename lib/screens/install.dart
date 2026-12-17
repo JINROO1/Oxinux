@@ -22,14 +22,18 @@ class BkInstall extends StatelessWidget {
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text('BrowKnow Linux',
-              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15 * tokens.fs)),
+              style: TextStyle(
+                  fontWeight: FontWeight.w700, fontSize: 15 * tokens.fs)),
           const SizedBox(height: 8),
           BkEngineBadge(engine: engine),
         ]),
       ),
       const SizedBox(height: 18),
       Text('MIRROR DE DESCARGA',
-          style: TextStyle(color: BkTokens.muted, fontFamily: 'JetBrainsMono', fontSize: 10 * tokens.fs)),
+          style: TextStyle(
+              color: BkTokens.muted,
+              fontFamily: 'JetBrainsMono',
+              fontSize: 10 * tokens.fs)),
       const SizedBox(height: 8),
       const Text('No disponible hasta configurar el manifiesto verificado.',
           style: TextStyle(color: BkTokens.muted)),
@@ -51,17 +55,23 @@ class BkInstall extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 7),
               child: Row(children: [
-                const Icon(Icons.circle_outlined, color: BkTokens.muted, size: 18),
+                const Icon(Icons.circle_outlined,
+                    color: BkTokens.muted, size: 18),
                 const SizedBox(width: 10),
                 Expanded(child: Text(step)),
                 const SizedBox(width: 8),
-                Text('en espera', style: TextStyle(color: BkTokens.muted, fontFamily: 'JetBrainsMono', fontSize: 10 * tokens.fs)),
+                Text('en espera',
+                    style: TextStyle(
+                        color: BkTokens.muted,
+                        fontFamily: 'JetBrainsMono',
+                        fontSize: 10 * tokens.fs)),
               ]),
             ),
         ]),
       ),
       const SizedBox(height: 18),
-      const Text('La instalación aún no está disponible: faltan el núcleo Rust y el manifiesto verificado.',
+      const Text(
+          'La instalación aún no está disponible: faltan el núcleo Rust y el manifiesto verificado.',
           style: TextStyle(color: BkTokens.muted)),
       if (engine == 'chroot') ...[
         const SizedBox(height: 12),

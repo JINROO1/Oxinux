@@ -173,7 +173,8 @@ class BkEngineBadge extends StatelessWidget {
         borderRadius: BorderRadius.circular(99),
       ),
       child: Text(isRoot ? 'chroot · requiere root' : 'proot · sin root',
-          style: TextStyle(color: color, fontFamily: 'JetBrainsMono', fontSize: 10)),
+          style: TextStyle(
+              color: color, fontFamily: 'JetBrainsMono', fontSize: 10)),
     );
   }
 }
