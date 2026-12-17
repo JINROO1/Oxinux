@@ -23,9 +23,10 @@ class ManifestException {
 }
 
 class CrateInfo {
-  CrateInfo({required this.packageName});
+  CrateInfo({required this.packageName, required this.libraryName});
 
   final String packageName;
+  final String libraryName;
 
   static CrateInfo parseManifest(String manifest, {final String? fileName}) {
     final toml = TomlDocument.parse(manifest);
@@ -40,7 +41,7 @@ class CrateInfo {
     // Cargo uses [lib].name for the output (and normalizes hyphens by default).
     final lib = toml.toMap()['lib'];
     final libraryName = lib is Map ? lib['name'] : null;
-    return CrateInfo(packageName: libraryName ?? name.toString().replaceAll('-', '_'));
+    return CrateInfo(packageName: name, libraryName: libraryName ?? name.toString().replaceAll('-', '_')); 
   }
 
   static CrateInfo load(String manifestDir) {
