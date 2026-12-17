@@ -30,6 +30,7 @@ jobs:
             gh release download v2.7.0 --repo fzyzcjy/flutter_rust_bridge --pattern 'flutter_rust_bridge_codegen-x86_64-unknown-linux-gnu-v2.7.0.tgz*' --dir /tmp/frb &&
             (cd /tmp/frb && file=flutter_rust_bridge_codegen-x86_64-unknown-linux-gnu-v2.7.0.tgz && expected=$(awk '{print $1}' "$file.sha256") && echo "$expected  $file" | sha256sum -c - && tar xzf "$file") &&
             export PATH="/tmp/frb:$PATH" &&
+            mkdir -p lib/src/rust &&
             flutter_rust_bridge_codegen generate &&
             (cd rust && cargo generate-lockfile && cargo fmt --all)
           } > generate.log 2>&1
