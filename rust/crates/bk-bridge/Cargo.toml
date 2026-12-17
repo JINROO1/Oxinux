@@ -12,3 +12,6 @@ crate-type = ["cdylib", "staticlib", "rlib"]
 anyhow = "=1.0.95"
 bk-core = { path = "../bk-core" }
 flutter_rust_bridge = "=2.7.0"
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(frb_expand)'] }
