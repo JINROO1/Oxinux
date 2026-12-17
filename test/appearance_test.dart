@@ -45,7 +45,8 @@ void main() {
       container: container,
       child: MaterialApp(
         theme: buildBkTheme(const BkTokens()),
-        home: const Scaffold(body: SingleChildScrollView(child: BkAppearance())),
+        home:
+            const Scaffold(body: SingleChildScrollView(child: BkAppearance())),
       ),
     ));
     await tester.ensureVisible(find.text('Línea'));
@@ -62,5 +63,4 @@ void main() {
     expect(container.read(tokensProvider).cursor, BkCursor.block);
     expect(container.read(tokensProvider).scan, isTrue);
   });
-
 }
