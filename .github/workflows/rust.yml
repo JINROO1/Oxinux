@@ -19,6 +19,15 @@ jobs:
       - name: Format
         run: cargo fmt --all -- --check
       - name: Clippy
-        run: cargo clippy --locked --workspace --all-targets -- -D warnings
+        shell: bash
+        run: |
+          set +e
+          cargo clippy --locked --workspace --all-targets -- -D warnings > ci-clippy.log 2>&1
+          result=$?
+          cat ci-clippy.log
+          if [ "$result" -ne 0 ]; then
+            python3 -c "from pathlib import Path; s=Path('ci-clippy.log').read_text()[-3000:]; print('::error::'+s.replace('%','%25').replace(chr(13),'%0D').replace(chr(10),'%0A'))"
+          fi
+          exit "$result"
       - name: Test
         run: cargo test --locked --workspace
