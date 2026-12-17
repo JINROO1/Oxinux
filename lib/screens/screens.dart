@@ -6,6 +6,7 @@ import '../state/app_state.dart';
 import '../theme/bk_theme.dart';
 import '../widgets/bk_controls.dart';
 import 'appearance.dart';
+import 'onboarding.dart';
 
 /// Initial navigation shell; no installation or terminal operation is simulated.
 class BkScreen extends ConsumerWidget {
@@ -16,6 +17,7 @@ class BkScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (route == 'onboarding') return const BkOnboarding();
     final engine = ref.watch(engineProvider);
     final theme = Theme.of(context);
     final index = tabs.indexOf(route);
@@ -46,17 +48,6 @@ class BkScreen extends ConsumerWidget {
               FilledButton(
                 onPressed: () => context.go('/onboarding'),
                 child: const Text('Continuar'),
-              ),
-            ] else if (route == 'onboarding') ...[
-              const Text('BrowKnow Linux · proot sin root · chroot nativo'),
-              const SizedBox(height: 16),
-              FilledButton(
-                onPressed: () => context.go('/motor'),
-                child: const Text('Comenzar'),
-              ),
-              TextButton(
-                onPressed: () => context.go('/distros'),
-                child: const Text('Ya tengo una distro'),
               ),
             ] else if (route == 'motor') ...[
               const Text('Podrás cambiarlo luego en Ajustes → Núcleo.'),

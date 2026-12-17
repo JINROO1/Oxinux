@@ -28,3 +28,7 @@ Se sustituye la lista de semillas por una cuadrícula seleccionable y se añade 
 ## Persistencia inicial
 
 El motor, la semilla y la escala de fuente usan claves versionadas de SharedPreferences y se restauran al iniciar. Las escrituras se serializan y los errores se muestran en la interfaz. El resto de preferencias y migraciones todavía están pendientes; la escala actual sigue el rango del slider de 12 a 17 px del mockup. La persistencia no habilita motores ni instalaciones aún no implementados.
+
+## Bienvenida de tres páginas
+
+La bienvenida usa PageView, indicadores y mini-terminal claramente identificada como demo. El HTML solo especifica el contenido detallado de la primera hoja; las otras dos se basan en las funciones ya descritas en el mismo mockup. Todavía falta comparar capturas y completar sus detalles visuales.
