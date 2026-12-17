@@ -62,7 +62,7 @@ class _BkTerminalUnavailableState extends State<BkTerminalUnavailable> {
                       style: Theme.of(context).textTheme.titleMedium),
                   const SizedBox(height: 8),
                   Text(
-                      'La terminal aún no está disponible: falta el núcleo Rust.',
+                      'La terminal BrowKnow aún no está disponible: falta instalar la distro.',
                       textAlign: TextAlign.center,
                       style:
                           TextStyle(color: BkTokens.muted, height: tokens.lh)),

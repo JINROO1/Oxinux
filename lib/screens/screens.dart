@@ -74,7 +74,7 @@ class BkScreen extends ConsumerWidget {
                           BkEngineBadge(engine: engine),
                           const SizedBox(height: 12),
                           const Text(
-                              'La terminal aún no está disponible: falta el núcleo Rust.'),
+                              'La terminal BrowKnow aún no está disponible: falta instalar la distro.'),
                         ],
                       ],
                     ),
