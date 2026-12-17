@@ -33,7 +33,16 @@ jobs:
       - name: Capturar HTML
         run: node tools/render_mockup.cjs
       - name: Capturar Flutter
-        run: flutter test tool_tests/visual_report_test.dart
+        shell: bash
+        run: |
+          set +e
+          flutter test tool_tests/visual_report_test.dart > visual-test.log 2>&1
+          result=$?
+          cat visual-test.log
+          if [ "$result" -ne 0 ]; then
+            python3 -c "from pathlib import Path; s=Path('visual-test.log').read_text()[-12000:]; print('::error::'+s.replace('%','%25').replace(chr(13),'%0D').replace(chr(10),'%0A'))"
+          fi
+          exit "$result"
       - name: Generar diffs sin gate de tolerancia
         run: python3 tools/compare_visual.py
       - name: Publicar informe visual
