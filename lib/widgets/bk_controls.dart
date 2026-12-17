@@ -3,7 +3,8 @@ import 'package:flutter/material.dart';
 import '../theme/bk_theme.dart';
 
 class BkPrimaryButton extends StatelessWidget {
-  const BkPrimaryButton({super.key, required this.label, required this.onPressed});
+  const BkPrimaryButton(
+      {super.key, required this.label, required this.onPressed});
 
   final String label;
   final VoidCallback? onPressed;
@@ -80,10 +81,12 @@ class BkEngineCard extends StatelessWidget {
             decoration: BoxDecoration(
               color: BkTokens.surface,
               borderRadius: BorderRadius.circular(BkTokens.radius),
-              border: Border.all(
-                  color: selected ? accent : BkTokens.border),
+              border: Border.all(color: selected ? accent : BkTokens.border),
               boxShadow: selected
-                  ? [BoxShadow(color: accent.withValues(alpha: .14), blurRadius: 18)]
+                  ? [
+                      BoxShadow(
+                          color: accent.withValues(alpha: .14), blurRadius: 18)
+                    ]
                   : [],
             ),
             child: Column(
@@ -114,7 +117,8 @@ class BkEngineCard extends StatelessWidget {
                   isRoot
                       ? 'Rendimiento nativo y acceso directo al kernel. Para dispositivos rooteados.'
                       : 'Espacio de usuario. Funciona sin modificar el sistema.',
-                  style: TextStyle(color: BkTokens.muted, fontSize: 13 * tokens.fs),
+                  style: TextStyle(
+                      color: BkTokens.muted, fontSize: 13 * tokens.fs),
                 ),
                 const SizedBox(height: 10),
                 _Spec(label: 'Velocidad', value: isRoot ? '★★★★' : '★★★☆'),
@@ -146,7 +150,8 @@ class _Spec extends StatelessWidget {
                 fontFamily: 'JetBrainsMono',
                 fontSize: 10 * tokens.fs)),
         Text(value,
-            style: TextStyle(fontFamily: 'JetBrainsMono', fontSize: 10 * tokens.fs)),
+            style: TextStyle(
+                fontFamily: 'JetBrainsMono', fontSize: 10 * tokens.fs)),
       ]),
     );
   }
