@@ -64,3 +64,7 @@ Se aplica un comportamiento de scroll compartido con scrollbar de 4 dp y color d
 ## Estados de Distros y Ajustes
 
 Las pantallas incluyen tarjetas de almacenamiento y núcleo explícitamente no disponibles, sin cifras ni versiones de ejemplo. La selección de motor sigue activa y compartida; el borrado se muestra deshabilitado hasta contar con una implementación segura y confirmación real. Wake-lock, ahorro y autoinicio no se simulan. Las vistas no sustituyen la gestión real ni completan M5.
+
+## Terminal sin PTY
+
+Se añade la composición de terminal vacía con motor, viewport, scanlines y fila de teclas ocultable. Las teclas y la creación de sesión están deshabilitadas hasta contar con PTY; no se muestran procesos, arquitectura ni latencia inventados. Esta vista no implementa el IME ni sustituye el hito M2.

@@ -11,6 +11,7 @@ import 'settings.dart';
 import 'onboarding.dart';
 import 'install.dart';
 import 'splash.dart';
+import 'terminal_unavailable.dart';
 
 /// Initial navigation shell; no installation or terminal operation is simulated.
 class BkScreen extends ConsumerWidget {
@@ -38,7 +39,9 @@ class BkScreen extends ConsumerWidget {
     };
     return Scaffold(
       body: SafeArea(
-        child: ListView(
+        child: route == 'terminal'
+            ? BkTerminalUnavailable(engine: engine)
+            : ListView(
           padding: const EdgeInsets.all(18),
           children: [
             Text('// ${route.toUpperCase()}',
