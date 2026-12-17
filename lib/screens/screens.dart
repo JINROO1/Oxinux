@@ -55,29 +55,30 @@ class BkScreen extends ConsumerWidget {
               : route == 'motor'
                   ? const BkMotorBody()
                   : ListView(
-                  padding: const EdgeInsets.all(18),
-                  children: [
-                    Text('// ${route.toUpperCase()}',
-                        style: TextStyle(color: theme.colorScheme.primary)),
-                    const SizedBox(height: 8),
-                    Text(titles[route]!, style: theme.textTheme.headlineSmall),
-                    const SizedBox(height: 24),
-                    if (route == 'instalar') ...[
-                      BkInstall(engine: engine),
-                    ] else if (route == 'ajustes') ...[
-                      const BkSettings(),
-                    ] else if (route == 'apariencia') ...[
-                      const BkAppearance(),
-                    ] else if (route == 'distros') ...[
-                      BkDistroOverview(engine: engine),
-                    ] else ...[
-                      BkEngineBadge(engine: engine),
-                      const SizedBox(height: 12),
-                      const Text(
-                          'La terminal aún no está disponible: falta el núcleo Rust.'),
-                    ],
-                  ],
-                ),
+                      padding: const EdgeInsets.all(18),
+                      children: [
+                        Text('// ${route.toUpperCase()}',
+                            style: TextStyle(color: theme.colorScheme.primary)),
+                        const SizedBox(height: 8),
+                        Text(titles[route]!,
+                            style: theme.textTheme.headlineSmall),
+                        const SizedBox(height: 24),
+                        if (route == 'instalar') ...[
+                          BkInstall(engine: engine),
+                        ] else if (route == 'ajustes') ...[
+                          const BkSettings(),
+                        ] else if (route == 'apariencia') ...[
+                          const BkAppearance(),
+                        ] else if (route == 'distros') ...[
+                          BkDistroOverview(engine: engine),
+                        ] else ...[
+                          BkEngineBadge(engine: engine),
+                          const SizedBox(height: 12),
+                          const Text(
+                              'La terminal aún no está disponible: falta el núcleo Rust.'),
+                        ],
+                      ],
+                    ),
         ),
         bottomNavigationBar: index < 0
             ? null
