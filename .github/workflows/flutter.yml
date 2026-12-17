@@ -67,25 +67,3 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-  format-once:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/arena/9f715bb7-oxinux'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v4
-      - uses: subosito/flutter-action@v2
-        with:
-          flutter-version: '3.27.4'
-          channel: stable
-          cache: true
-      - run: dart format lib test tool_tests
-      - name: Guardar formato
-        run: |
-          if ! git diff --quiet; then
-            git config user.name 'github-actions[bot]'
-            git config user.email 'github-actions[bot]@users.noreply.github.com'
-            git add lib test tool_tests
-            git commit -m 'Format Dart sources'
-            git push origin HEAD:arena/9f715bb7-oxinux
-          fi
