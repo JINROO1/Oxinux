@@ -6,8 +6,8 @@ class BkSeed {
   final String name;
   final Color accent, secondary, ink, terminal;
 
-  static const fosforo = BkSeed('Fósforo', Color(0xff3bff8b),
-      Color(0xff38e1ff), Color(0xff03130a), Color(0xff0a120d));
+  static const fosforo = BkSeed('Fósforo', Color(0xff3bff8b), Color(0xff38e1ff),
+      Color(0xff03130a), Color(0xff0a120d));
   static const all = [
     fosforo,
     BkSeed('Ámbar CRT', Color(0xffffb020), Color(0xffff6a3d), Color(0xff1a0e00),
