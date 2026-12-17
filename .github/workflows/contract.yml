@@ -1,0 +1,39 @@
+name: Contrato de diseño
+
+on:
+  pull_request:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  contract:
+    name: Comprobar documentación del contrato
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verificar tokens y rutas documentados
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          source = Path('docs/reference/term.html').read_text(encoding='utf-8')
+          contract = Path('docs/DESIGN_CONTRACT.md').read_text(encoding='utf-8')
+          root = re.search(r':root\{(.*?)\n\}', source, re.S)
+          if root is None:
+              raise SystemExit('No se encontró :root en la referencia')
+          tokens = re.findall(r'--([\w-]+)\s*:\s*([^;]+);', root.group(1))
+          if not tokens:
+              raise SystemExit('No se encontraron tokens')
+          missing = [name for name, _ in tokens if f'`--{name}`' not in contract]
+          routes = ('splash', 'onboarding', 'motor', 'instalar', 'terminal',
+                    'apariencia', 'distros', 'ajustes')
+          missing += [f'/{route}' for route in routes if f'`/{route}`' not in contract]
+          if missing:
+              raise SystemExit('Faltan entradas: ' + ', '.join(missing))
+          print(f'Verificados {len(tokens)} tokens y {len(routes)} rutas')
+          PY

@@ -1,0 +1,30 @@
+name: Flutter y Android
+
+on:
+  pull_request:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  flutter:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.27.4'
+          channel: stable
+          cache: true
+      - name: Preparar plataforma Android
+        run: flutter create --platforms=android --project-name oxinux .
+      - run: flutter pub get
+      - run: dart format --output=none --set-exit-if-changed lib test
+      - run: flutter analyze --fatal-infos
+      - run: flutter test
+      - name: APK debug arm64
+        run: flutter build apk --debug --target-platform android-arm64
+      - name: APK release arm64
+        run: flutter build apk --release --target-platform android-arm64

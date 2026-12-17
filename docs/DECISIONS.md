@@ -1,0 +1,18 @@
+# Decisiones y bloqueos
+
+## 2026-12-17 — Preparación del contrato, sin simulación de funciones reales
+
+- Se conserva el mockup recibido en `reference/term.html` sin sus delimitadores Markdown externos. Se distinguen el fondo del documento y el fondo exportado para la aplicación.
+- El repositorio inicial solo contenía `README.md`. No hay Flutter, Dart, Rust, Java ni SDK/NDK Android disponibles en el entorno. No se ha validado ningún código, APK, golden ni presupuesto de rendimiento. No se declara completado M1.
+- El mockup muestra datos de ejemplo (versión, rootfs, descarga, métricas y distros). No se tratarán como datos reales de producción.
+- El HTML fija superficies del export incluso al cambiar de semilla; la especificación del usuario pide derivarlas del acento. Antes de cerrar goldens multitema debe documentarse una fórmula de derivación y compararse contra el mockup. No hay captura comparativa todavía.
+- El HTML no aporta un manifiesto de distribución verificable, URL de rootfs, hashes reales ni clave pública Ed25519 de confianza. No se inventarán: M3/M4 dependen de recibir o identificar una fuente auténtica.
+- Las fuentes del mockup se cargan desde Google Fonts. Los TTF locales, su licencia y las capturas de referencia aún deben incorporarse y verificarse.
+
+## 2026-12-17 — Validación y compilación mediante GitHub Actions
+
+Por indicación del usuario, las pruebas y compilaciones se ejecutarán mediante workflows de GitHub Actions. El workflow inicial `contract.yml` solo comprueba la presencia de tokens y rutas en el contrato: no prueba Flutter ni Rust y no implica que M1 esté terminado. A medida que existan los proyectos se añadirán los jobs reales de formato, análisis, pruebas, goldens y compilación de APK; no se declararán verdes sin ejecuciones de CI. La primera ejecución requiere publicar estos cambios en la rama de la sesión.
+
+## 2026-12-17 — Primera base de M1
+
+Se añade una base de navegación y tema, no una implementación fiel completa. No se simulan el core, el instalador, la terminal, ni distros o métricas. Aún faltan fuentes locales, persistencia, componentes y pantallas fieles, Android versionado y goldens. Las superficies permanecen como en el export Fósforo, no derivadas por tema; por eso la adaptación visual multitema sigue pendiente. El workflow genera Android en el runner temporalmente; el APK release generado usa la configuración de firma predeterminada de Flutter y no es un artefacto listo para publicación. Ningún resultado de CI se ha validado todavía.

@@ -1,0 +1,1479 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>BrowKnow · Serie de Mockups Flutter × Rust</title>
+<meta name="description" content="8 pantallas mobile-first, 100% reproducibles en Flutter/Dart, para una terminal Linux con núcleo Rust. Motor proot o chroot a elección.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230A0F0D'/%3E%3Cpath d='M14 22l12 10-12 10M32 44h18' stroke='%233BFF8B' stroke-width='6' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* ============ TOKENS ============ */
+:root{
+  --bg:#070B0A; --bg2:#0A100E; --sur:#101714; --sur2:#151E1A; --elev:#1B2620;
+  --line:#24312A; --line2:#31423A;
+  --txt:#E9F5EE; --mut:#93A89C; --dim:#5F7268;
+  --ok:#34D97B; --warn:#FFB020; --err:#FF5C5C; --info:#38E1FF; --mag:#FF4FA3; --rust:#FF6A3D;
+  --acc:#3BFF8B; --acc2:#38E1FF; --acc-ink:#03130A; --term-bg:#0A120D;
+  --acc-08:rgba(59,255,139,.08); --acc-14:rgba(59,255,139,.14); --acc-35:rgba(59,255,139,.35); --acc-55:rgba(59,255,139,.55);
+  --r:20px; --fs:1; --sp:1; --glow:.6; --lh:1.4; --term-op:.94;
+  --head-h:64px; --stick-h:150px;
+  --sg:'Space Grotesk',system-ui,sans-serif; --jm:'JetBrains Mono',ui-monospace,Menlo,monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--txt);font-family:var(--sg);font-size:15px;line-height:1.55;overflow-x:hidden;
+  background-image:radial-gradient(1200px 600px at 80% -10%,rgba(56,225,255,.05),transparent 60%),radial-gradient(900px 500px at -10% 30%,rgba(255,79,163,.04),transparent 60%)}
+::selection{background:var(--acc-35);color:#fff}
+/* scrollbars del propio sistema */
+*{scrollbar-width:thin;scrollbar-color:var(--acc-35) var(--sur)}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-track{background:var(--sur)}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--acc-55),var(--acc-35));border-radius:8px;border:2px solid var(--sur)}
+::-webkit-scrollbar-thumb:hover{background:var(--acc)}
+button{font-family:inherit;color:inherit;background:none;border:none;cursor:pointer}
+button:active{transform:translateY(1px) scale(.985)}
+a{color:var(--acc);text-decoration:none}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:6px}
+svg{display:block}
+h1,h2,h3{line-height:1.12;letter-spacing:-.01em}
+.mono{font-family:var(--jm)}
+/* ============ FONDO VIVO ============ */
+.aura{position:fixed;inset:-10%;z-index:0;pointer-events:none;will-change:transform}
+.aura i{position:absolute;border-radius:50%;filter:blur(80px);opacity:.5}
+.aura .b1{width:52vw;height:52vw;left:-12vw;top:-14vw;background:radial-gradient(circle,rgba(59,255,139,.16),transparent 65%);animation:drift1 26s ease-in-out infinite alternate}
+.aura .b2{width:44vw;height:44vw;right:-10vw;top:16vh;background:radial-gradient(circle,rgba(56,225,255,.13),transparent 65%);animation:drift2 32s ease-in-out infinite alternate}
+.aura .b3{width:40vw;height:40vw;left:22vw;bottom:-18vw;background:radial-gradient(circle,rgba(255,79,163,.10),transparent 65%);animation:drift3 38s ease-in-out infinite alternate}
+@keyframes drift1{to{transform:translate(9vw,7vh) scale(1.12)}}
+@keyframes drift2{to{transform:translate(-8vw,-6vh) scale(.9)}}
+@keyframes drift3{to{transform:translate(6vw,-9vh) scale(1.15)}}
+.grain{position:fixed;inset:0;z-index:80;pointer-events:none;opacity:.05;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+/* ============ HEADER ============ */
+header{position:fixed;top:0;left:0;right:0;z-index:60;background:rgba(8,12,11,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.hrow{display:flex;align-items:center;gap:14px;padding:10px 18px;max-width:1560px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;letter-spacing:.02em;color:var(--txt)}
+.bmark{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--acc),var(--acc2));display:grid;place-items:center;color:var(--acc-ink);font-family:var(--jm);font-weight:700;font-size:15px;box-shadow:0 0 18px var(--acc-35)}
+.brand .caret{display:inline-block;width:8px;height:15px;background:var(--acc);margin-left:2px;animation:blink 1.1s steps(1) infinite;vertical-align:-2px}
+@keyframes blink{50%{opacity:0}}
+.vchip{font-family:var(--jm);font-size:10px;color:var(--acc);border:1px solid var(--acc-35);background:var(--acc-08);padding:3px 8px;border-radius:99px;letter-spacing:.08em}
+nav{display:flex;gap:2px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+.nlink{font-family:var(--jm);font-size:11.5px;letter-spacing:.06em;color:var(--mut);padding:8px 11px;border-radius:9px;white-space:nowrap;transition:.2s}
+.nlink:hover{color:var(--txt);background:var(--sur2)}
+.nlink.on{color:var(--acc);background:var(--acc-14);text-shadow:0 0 12px var(--acc-55)}
+.hact{display:flex;gap:8px}
+/* botones globales */
+.btn{display:inline-flex;align-items:center;gap:8px;font-family:var(--jm);font-size:12px;font-weight:500;letter-spacing:.04em;padding:9px 15px;border-radius:12px;border:1px solid var(--line2);color:var(--txt);background:var(--sur2);transition:.2s;white-space:nowrap}
+.btn:hover{border-color:var(--acc-35);color:var(--acc);box-shadow:0 0 14px var(--acc-14)}
+.btn.pri{background:linear-gradient(120deg,var(--acc),var(--acc2));color:var(--acc-ink);border:none;font-weight:700;box-shadow:0 4px 22px var(--acc-35)}
+.btn.pri:hover{filter:brightness(1.1);color:var(--acc-ink)}
+.btn.dgr{border-color:rgba(255,92,92,.4);color:var(--err)}
+.btn.dgr:hover{background:rgba(255,92,92,.1);box-shadow:0 0 14px rgba(255,92,92,.15);color:var(--err)}
+.btn.sm{padding:6px 11px;font-size:11px;border-radius:10px}
+.btn.ico{padding:8px}
+/* ============ CABINA DE CONTROL ============ */
+#rail{position:sticky;top:var(--head-h);z-index:55;display:flex;gap:0;align-items:stretch;overflow-x:auto;overflow-y:hidden;
+  background:rgba(10,15,13,.9);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:10px 14px;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent);mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent)}
+#rail::-webkit-scrollbar{height:6px}
+.rlabel{display:flex;flex-direction:column;justify-content:center;gap:4px;padding:0 16px 0 4px;border-right:1px solid var(--line);margin-right:14px;min-width:max-content}
+.rlabel b{font-family:var(--jm);font-size:10px;letter-spacing:.22em;color:var(--acc);text-shadow:0 0 10px var(--acc-55)}
+.rlabel span{font-size:10.5px;color:var(--dim);font-family:var(--jm);display:flex;align-items:center;gap:6px}
+#saveDot{width:7px;height:7px;border-radius:50%;background:var(--dim);transition:.3s}
+#saveDot.ping{background:var(--ok);box-shadow:0 0 10px var(--ok)}
+.ctl{display:flex;flex-direction:column;gap:6px;justify-content:center;padding:0 14px;border-right:1px solid var(--line);min-width:max-content}
+.ctl:last-child{border-right:none}
+.ctl>label,.ctl>.cl{font-family:var(--jm);font-size:9.5px;letter-spacing:.16em;color:var(--dim);text-transform:uppercase;display:flex;justify-content:space-between;gap:10px}
+.ctl .val{color:var(--acc);font-weight:700}
+.tdots{display:flex;gap:7px}
+.tdot{width:26px;height:26px;border-radius:9px;border:2px solid transparent;position:relative;transition:.2s}
+.tdot::after{content:attr(data-n);position:absolute;top:110%;left:50%;transform:translateX(-50%);font-family:var(--jm);font-size:8.5px;color:var(--dim);white-space:nowrap;opacity:0;transition:.2s}
+.tdot:hover::after{opacity:1}
+.tdot.on{border-color:var(--txt);box-shadow:0 0 12px var(--acc-35);transform:scale(1.08)}
+input[type=color]{width:34px;height:26px;border:1px solid var(--line2);border-radius:8px;background:var(--sur2);padding:2px;cursor:pointer}
+input[type=color]::-webkit-color-swatch{border:none;border-radius:5px}
+input[type=color]::-webkit-color-swatch-wrapper{padding:1px}
+.accwrap{display:flex;gap:6px;align-items:center}
+.minix{width:22px;height:22px;border-radius:7px;border:1px solid var(--line2);color:var(--dim);font-size:11px;display:grid;place-items:center}
+.minix:hover{color:var(--err);border-color:var(--err)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:120px;height:4px;border-radius:4px;background:linear-gradient(90deg,var(--acc) var(--p,50%),var(--line) var(--p,50%));cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;border-radius:50%;background:var(--acc);border:3px solid #0B100E;box-shadow:0 0 10px var(--acc-55);transition:.15s}
+input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.2)}
+input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:var(--acc);border:3px solid #0B100E;box-shadow:0 0 10px var(--acc-55)}
+.seg{display:flex;background:var(--sur);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px}
+.seg button{font-family:var(--jm);font-size:10.5px;padding:5px 10px;border-radius:7px;color:var(--mut);letter-spacing:.04em;transition:.18s;border:1px solid transparent}
+.seg button.on{background:var(--acc-14);color:var(--acc);border-color:var(--acc-35);text-shadow:0 0 8px var(--acc-55)}
+select{font-family:var(--jm);font-size:11px;color:var(--txt);background:var(--sur) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%2393A89C' fill='none' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 9px center;border:1px solid var(--line2);border-radius:9px;padding:6px 26px 6px 10px;appearance:none;-webkit-appearance:none;cursor:pointer}
+select:hover{border-color:var(--acc-35)}
+.tglchips{display:flex;gap:6px;flex-wrap:nowrap}
+.tgl{position:relative}
+.tgl input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.tgl span{display:inline-flex;align-items:center;gap:5px;font-family:var(--jm);font-size:10px;letter-spacing:.05em;padding:5px 10px;border-radius:99px;border:1px solid var(--line2);color:var(--dim);transition:.18s;cursor:pointer}
+.tgl span::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--dim);transition:.18s}
+.tgl input:checked+span{color:var(--acc);border-color:var(--acc-35);background:var(--acc-08)}
+.tgl input:checked+span::before{background:var(--acc);box-shadow:0 0 8px var(--acc)}
+.tgl input:focus-visible+span{outline:2px solid var(--acc);outline-offset:2px}
+/* ============ LAYOUT ============ */
+main{position:relative;z-index:1}
+section{max-width:1280px;margin:0 auto;padding:76px 22px;scroll-margin-top:calc(var(--stick-h) + 14px)}
+.shead{margin-bottom:40px;position:relative}
+.shead .idx{position:absolute;right:0;top:-24px;font-family:var(--jm);font-weight:700;font-size:clamp(56px,9vw,110px);color:transparent;-webkit-text-stroke:1px var(--line2);opacity:.6;pointer-events:none;line-height:1}
+.kick{font-family:var(--jm);font-size:11px;letter-spacing:.24em;color:var(--acc);text-shadow:0 0 12px var(--acc-55);margin-bottom:10px}
+.shead h2{font-size:clamp(26px,4.4vw,40px);font-weight:700}
+.shead p{color:var(--mut);max-width:62ch;margin-top:10px;font-size:14.5px}
+/* reveals */
+.rv{opacity:0;transform:translateY(26px)}
+.rv.in{opacity:1;transform:none;transition:opacity .7s cubic-bezier(.2,.7,.2,1) var(--d,0ms),transform .7s cubic-bezier(.2,.7,.2,1) var(--d,0ms)}
+/* ============ HERO ============ */
+.hero{padding-top:calc(var(--stick-h) + 52px);padding-bottom:48px;display:grid;grid-template-columns:1.1fr .9fr;gap:44px;align-items:center;position:relative}
+.hero .wm{position:absolute;right:-2%;top:6%;font-family:var(--jm);font-size:clamp(120px,22vw,300px);font-weight:700;color:transparent;-webkit-text-stroke:1.5px var(--line);opacity:.5;pointer-events:none;z-index:-1;will-change:transform}
+.hero h1{font-size:clamp(44px,8vw,84px);font-weight:700;letter-spacing:-.02em;line-height:.98}
+.hero h1 .grad{background:linear-gradient(100deg,var(--acc) 10%,var(--acc2) 55%,var(--mag) 110%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 26px var(--acc-35))}
+.hero .sub{color:var(--mut);font-size:clamp(15px,2vw,17.5px);max-width:52ch;margin:20px 0 22px}
+.hero .sub b{color:var(--txt)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:26px}
+.chip{font-family:var(--jm);font-size:10.5px;letter-spacing:.06em;padding:5px 11px;border-radius:99px;border:1px solid var(--line2);color:var(--mut);background:var(--sur)}
+.chip.ok{color:var(--ok);border-color:rgba(52,217,123,.4);background:rgba(52,217,123,.08)}
+.chip.warn{color:var(--warn);border-color:rgba(255,176,32,.4);background:rgba(255,176,32,.08)}
+.chip.info{color:var(--info);border-color:rgba(56,225,255,.4);background:rgba(56,225,255,.08)}
+.chip.mag{color:var(--mag);border-color:rgba(255,79,163,.4);background:rgba(255,79,163,.08)}
+.chip.acc{color:var(--acc);border-color:var(--acc-35);background:var(--acc-08)}
+.hcta{display:flex;gap:12px;flex-wrap:wrap}
+.hstats{display:flex;gap:26px;margin-top:34px;flex-wrap:wrap}
+.hstat b{display:block;font-family:var(--jm);font-size:24px;color:var(--acc);text-shadow:0 0 16px var(--acc-55)}
+.hstat span{font-size:11px;color:var(--dim);font-family:var(--jm);letter-spacing:.1em;text-transform:uppercase}
+/* mini terminal flotante del hero */
+.heroTerm{background:linear-gradient(165deg,#131C17,#0B110E);border:1px solid var(--line2);border-radius:22px;padding:0;overflow:hidden;transform:rotate(-2.5deg);box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 60px var(--acc-14);animation:bob 7s ease-in-out infinite;position:relative}
+@keyframes bob{50%{transform:rotate(-2.5deg) translateY(-12px)}}
+.htBar{display:flex;gap:6px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.02)}
+.htBar i{width:10px;height:10px;border-radius:50%}
+.htBar em{font-family:var(--jm);font-style:normal;font-size:10.5px;color:var(--dim);margin-left:8px;letter-spacing:.08em}
+.htBody{padding:18px 18px 22px;font-family:var(--jm);font-size:12.5px;line-height:1.75;position:relative}
+.htBody .gl{text-shadow:0 0 calc(12px*var(--glow)) var(--acc-55)}
+.scanfx{position:absolute;inset:0;pointer-events:none;opacity:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.28) 0 1px,transparent 1px 3px)}
+body.scan .scanfx{opacity:calc(.35 + .4*var(--glow))}
+/* ticker */
+.ticker{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:rgba(12,17,15,.6);overflow:hidden;position:relative;z-index:1}
+.tk{display:flex;width:max-content;animation:tick 34s linear infinite;padding:11px 0}
+.ticker:hover .tk{animation-play-state:paused}
+@keyframes tick{to{transform:translateX(-50%)}}
+.tk span{font-family:var(--jm);font-size:11px;letter-spacing:.14em;color:var(--mut);padding:0 18px;white-space:nowrap}
+.tk i{color:var(--acc);font-style:normal}
+.tk span:nth-child(4n) i{color:var(--info)}.tk span:nth-child(4n+2) i{color:var(--mag)}.tk span:nth-child(4n+3) i{color:var(--warn)}
+/* ============ SISTEMA DE DISEÑO ============ */
+.dsgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:22px}
+.dscard{background:linear-gradient(180deg,var(--sur2),var(--sur));border:1px solid var(--line);border-radius:var(--r);padding:22px}
+.dscard h3{font-size:16px;margin-bottom:4px}
+.dscard .cap{font-family:var(--jm);font-size:10px;color:var(--dim);letter-spacing:.14em;text-transform:uppercase;margin-bottom:16px}
+.palgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.sw{border:1px solid var(--line);border-radius:13px;overflow:hidden;cursor:pointer;transition:.2s;background:var(--sur)}
+.sw:hover{transform:translateY(-3px);border-color:var(--acc-35);box-shadow:0 8px 22px rgba(0,0,0,.4)}
+.sw .cb{height:46px}
+.sw .sb{padding:7px 9px}
+.sw b{display:block;font-size:10.5px;font-weight:600}
+.sw code{font-family:var(--jm);font-size:9px;color:var(--dim)}
+.typerow{display:flex;align-items:baseline;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px dashed var(--line)}
+.typerow:last-child{border:none}
+.typerow code{font-family:var(--jm);font-size:9.5px;color:var(--dim);text-align:right;white-space:nowrap}
+.primrow{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:16px}
+.primcap{font-family:var(--jm);font-size:9.5px;color:var(--dim);letter-spacing:.1em;width:100%;margin-bottom:-4px}
+/* switch estilo app */
+.sw2{position:relative;display:inline-block;width:44px;height:26px;flex:none}
+.sw2 input{position:absolute;opacity:0;inset:0;cursor:pointer;z-index:2}
+.sw2 .tr{position:absolute;inset:0;border-radius:99px;background:var(--elev);border:1px solid var(--line2);transition:.22s}
+.sw2 .th{position:absolute;top:3px;left:3px;width:19px;height:19px;border-radius:50%;background:var(--dim);transition:.22s cubic-bezier(.3,1.4,.4,1)}
+.sw2 input:checked~.tr{background:var(--acc-14);border-color:var(--acc-35);box-shadow:0 0 12px var(--acc-14) inset}
+.sw2 input:checked~.th{left:21px;background:var(--acc);box-shadow:0 0 10px var(--acc-55)}
+.sw2 input:focus-visible~.tr{outline:2px solid var(--acc);outline-offset:2px}
+.toksp{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+.toksp .sp{background:var(--acc-14);border:1px solid var(--acc-35);border-radius:5px}
+.toksp small{font-family:var(--jm);font-size:9px;color:var(--dim);display:block;text-align:center;margin-top:5px}
+.radrow{display:flex;gap:12px;flex-wrap:wrap}
+.radrow div{width:52px;height:52px;background:var(--sur2);border:1.5px solid var(--acc-35);display:grid;place-items:center;font-family:var(--jm);font-size:9.5px;color:var(--mut)}
+/* ============ MOCKUPS / TELÉFONOS ============ */
+.mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,410px),1fr));gap:44px 30px;align-items:start}
+.mock{display:flex;flex-direction:column;gap:18px;scroll-margin-top:calc(var(--stick-h) + 14px)}
+.pwrap{position:relative;width:100%}
+.phone{width:384px;margin:0 auto;transform-origin:top center;padding:10px;border-radius:54px;position:relative;
+  background:linear-gradient(160deg,#242F28,#0C1210 60%,#161F1A);border:1px solid var(--line2);
+  box-shadow:0 34px 90px rgba(0,0,0,.6),0 0 0 1px rgba(0,0,0,.6),0 0 70px var(--acc-08)}
+.phone::before{content:'';position:absolute;right:-2.5px;top:150px;width:3px;height:64px;border-radius:3px;background:var(--line2)}
+.phone::after{content:'';position:absolute;left:-2.5px;top:120px;width:3px;height:100px;border-radius:3px;background:var(--line2)}
+body:not(.frame) .phone{padding:0;border-radius:calc(var(--r) + 10px);background:none;border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.5)}
+body:not(.frame) .phone::before,body:not(.frame) .phone::after,body:not(.frame) .island{display:none}
+.scr{width:360px;height:760px;margin:0 auto;border-radius:44px;overflow:hidden;position:relative;display:flex;flex-direction:column;
+  background:linear-gradient(180deg,#0B100E,#0A0F0D 30%,#0B110E);border:1px solid #000}
+body:not(.frame) .scr{border-radius:calc(var(--r) + 8px)}
+.scr::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:70;opacity:0;transition:.3s;
+  background:repeating-linear-gradient(0deg,var(--acc-08) 0 1px,transparent 1px 8px),repeating-linear-gradient(90deg,var(--acc-08) 0 1px,transparent 1px 8px)}
+body.grid .scr::after{opacity:.55}
+.island{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:104px;height:25px;border-radius:99px;background:#000;border:1px solid #101613;z-index:40}
+/* status bar */
+.sbar{height:44px;flex:none;display:flex;align-items:flex-end;justify-content:space-between;padding:0 24px 4px;font-family:var(--jm);font-size:calc(12px*var(--fs));font-weight:500;position:relative;z-index:30}
+.sbar .sic{display:flex;gap:6px;align-items:center;color:var(--txt)}
+.sig{display:flex;gap:1.5px;align-items:flex-end}
+.sig i{width:3px;background:var(--txt);border-radius:1px}
+.sig i:nth-child(1){height:4px}.sig i:nth-child(2){height:6px}.sig i:nth-child(3){height:8px}.sig i:nth-child(4){height:10px;opacity:.35}
+.batt{width:22px;height:11px;border:1.5px solid var(--txt);border-radius:3.5px;position:relative;opacity:.9}
+.batt::before{content:'';position:absolute;inset:1.5px;right:5px;background:var(--acc);border-radius:1.5px}
+.batt::after{content:'';position:absolute;right:-4px;top:2.5px;width:2px;height:4px;background:var(--txt);border-radius:1px}
+/* contenido app */
+.appbody{flex:1;overflow-y:auto;overflow-x:hidden;padding:calc(14px*var(--sp)) calc(18px*var(--sp));display:flex;flex-direction:column;gap:calc(13px*var(--sp));position:relative}
+.appbody::-webkit-scrollbar{width:5px}
+.appbody::-webkit-scrollbar-thumb{border:none;background:var(--acc-35)}
+.akick{font-family:var(--jm);font-size:calc(9.5px*var(--fs));letter-spacing:.2em;color:var(--acc);text-shadow:0 0 10px var(--acc-55)}
+.atitle{font-size:calc(22px*var(--fs));font-weight:700;letter-spacing:-.01em}
+.asub{font-size:calc(12px*var(--fs));color:var(--mut);line-height:1.5}
+.acard{background:linear-gradient(180deg,var(--sur2),var(--sur));border:1px solid var(--line);border-radius:var(--r);padding:calc(14px*var(--sp))}
+.acard.sel{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc-35),0 0 24px var(--acc-14)}
+.acard.warnb{border-color:rgba(255,176,32,.45)}
+.acard.dngr{border-color:rgba(255,92,92,.4);background:linear-gradient(180deg,rgba(255,92,92,.07),var(--sur))}
+.arow{display:flex;align-items:center;gap:calc(11px*var(--sp))}
+.grow{flex:1;min-width:0}
+.amono{font-family:var(--jm)}
+.alabel{font-family:var(--jm);font-size:calc(9.5px*var(--fs));letter-spacing:.14em;color:var(--dim);text-transform:uppercase}
+.atxt{font-size:calc(13px*var(--fs))}
+.amut{color:var(--mut)}
+.adim{color:var(--dim)}
+.aok{color:var(--ok)}.aerr{color:var(--err)}.awarn{color:var(--warn)}.ainfo{color:var(--info)}.amag{color:var(--mag)}.aacc{color:var(--acc)}
+.glow{color:var(--acc);text-shadow:0 0 calc(12px*var(--glow)) var(--acc-55),0 0 calc(3px*var(--glow)) var(--acc-35)}
+/* botones app */
+.abtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:calc(13px*var(--sp));border-radius:calc(var(--r)*.7);font-family:var(--sg);font-weight:700;font-size:calc(14px*var(--fs));transition:.18s;border:1px solid transparent}
+.abtn.pri{background:linear-gradient(115deg,var(--acc),var(--acc2));color:var(--acc-ink);box-shadow:0 6px 24px var(--acc-35)}
+.abtn.pri:hover{filter:brightness(1.08)}
+.abtn.gho{border-color:var(--line2);color:var(--txt);background:var(--sur)}
+.abtn.gho:hover{border-color:var(--acc-35);color:var(--acc)}
+.abtn.dgr{border-color:rgba(255,92,92,.45);color:var(--err);background:rgba(255,92,92,.06)}
+.abtn.dgr.arm{background:var(--err);color:#1A0505;border-color:var(--err);animation:pulse .8s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 22px rgba(255,92,92,.5)}}
+.abtn.sm{padding:calc(9px*var(--sp));font-size:calc(12px*var(--fs));width:auto}
+.ibtn{width:34px;height:34px;flex:none;border-radius:calc(var(--r)*.5);border:1px solid var(--line2);background:var(--sur);display:grid;place-items:center;color:var(--mut);transition:.18s}
+.ibtn:hover{color:var(--acc);border-color:var(--acc-35);box-shadow:0 0 12px var(--acc-14)}
+.ibtn.on{color:var(--acc);border-color:var(--acc-35);background:var(--acc-14)}
+.ibtn.dgr:hover{color:var(--err);border-color:rgba(255,92,92,.5)}
+.ibtn.run{color:var(--ok);border-color:rgba(52,217,123,.45)}
+/* chips app */
+.achip{display:inline-flex;align-items:center;gap:5px;font-family:var(--jm);font-size:calc(9px*var(--fs));letter-spacing:.08em;padding:3.5px 9px;border-radius:99px;border:1px solid var(--line2);color:var(--mut);white-space:nowrap}
+.achip.ok{color:var(--ok);border-color:rgba(52,217,123,.45);background:rgba(52,217,123,.08)}
+.achip.warn{color:var(--warn);border-color:rgba(255,176,32,.45);background:rgba(255,176,32,.08)}
+.achip.acc{color:var(--acc);border-color:var(--acc-35);background:var(--acc-08)}
+.achip.info{color:var(--info);border-color:rgba(56,225,255,.45);background:rgba(56,225,255,.08)}
+.achip.err{color:var(--err);border-color:rgba(255,92,92,.45);background:rgba(255,92,92,.08)}
+.achip.rust{color:var(--rust);border-color:rgba(255,106,61,.45);background:rgba(255,106,61,.08)}
+.pulse-dot{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok);animation:pdot 1.6s ease-in-out infinite}
+@keyframes pdot{50%{opacity:.35}}
+/* progreso app */
+.pbar{height:8px;border-radius:99px;background:var(--elev);overflow:hidden;border:1px solid var(--line)}
+.pbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--acc),var(--acc2));box-shadow:0 0 12px var(--acc-55);transition:width .25s linear}
+/* pasos instalación */
+.step{display:flex;gap:11px;align-items:flex-start;position:relative;padding-bottom:calc(13px*var(--sp))}
+.step:last-child{padding-bottom:0}
+.step::before{content:'';position:absolute;left:10.5px;top:24px;bottom:2px;width:1.5px;background:var(--line)}
+.step:last-child::before{display:none}
+.step.done::before{background:var(--acc-35)}
+.sdot{width:22px;height:22px;flex:none;border-radius:50%;border:1.5px solid var(--line2);display:grid;place-items:center;color:var(--dim);background:var(--sur);position:relative;z-index:1}
+.step.done .sdot{border-color:var(--acc);color:var(--acc-ink);background:var(--acc);box-shadow:0 0 12px var(--acc-35)}
+.step.act .sdot{border-color:var(--acc);color:var(--acc)}
+.step.act .sdot::after{content:'';position:absolute;inset:-4px;border-radius:50%;border:1.5px solid transparent;border-top-color:var(--acc);animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.step .stx b{display:block;font-size:calc(12.5px*var(--fs));font-weight:600}
+.step .stx span{font-family:var(--jm);font-size:calc(9.5px*var(--fs));color:var(--dim)}
+.step.act .stx b{color:var(--acc)}
+.step.done .stx b{color:var(--txt)}
+.step:not(.act):not(.done) .stx b{color:var(--dim)}
+/* log */
+.logbox{background:#0A0F0C;border:1px solid var(--line);border-radius:calc(var(--r)*.6);padding:10px 12px;font-family:var(--jm);font-size:calc(9.5px*var(--fs));line-height:1.7;height:96px;overflow-y:auto;color:var(--mut)}
+.logbox::-webkit-scrollbar{width:4px}
+.logbox .lt{color:var(--dim)}
+.logbox .lok{color:var(--ok)}
+.logbox .lwarn{color:var(--warn)}
+/* terminal */
+.ttabs{display:flex;gap:6px;padding:8px 14px 0;flex:none}
+.ttab{font-family:var(--jm);font-size:calc(10.5px*var(--fs));padding:6px 12px;border-radius:9px 9px 0 0;color:var(--dim);border:1px solid transparent;border-bottom:none;display:flex;gap:7px;align-items:center}
+.ttab.on{color:var(--acc);background:var(--acc-08);border-color:var(--line);text-shadow:0 0 8px var(--acc-55)}
+.ttab i{width:6px;height:6px;border-radius:50%;background:var(--dim);font-style:normal}
+.ttab.on i{background:var(--ok);box-shadow:0 0 6px var(--ok)}
+.tstrip{display:flex;gap:6px;align-items:center;padding:6px 14px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:rgba(255,255,255,.015);flex:none;flex-wrap:wrap}
+.tbody{flex:1;overflow-y:auto;padding:12px 13px;font-family:var(--jm);font-size:calc(11.5px*var(--fs));line-height:var(--lh);position:relative;background:var(--term-bg)}
+.tbodywrap{flex:1;position:relative;display:flex;flex-direction:column;min-height:0;background:var(--term-bg)}
+.tbodywrap::before{content:'';position:absolute;inset:0;background:var(--term-bg);opacity:var(--term-op);z-index:0}
+.tbody{background:transparent;z-index:1}
+.tbody::-webkit-scrollbar{width:5px}
+.tbody::-webkit-scrollbar-thumb{border:none;background:var(--acc-35)}
+.tl{white-space:pre-wrap;word-break:break-word;min-height:calc(11.5px*var(--fs)*var(--lh))}
+.pu{color:var(--acc);font-weight:700;text-shadow:0 0 calc(8px*var(--glow)) var(--acc-55)}
+.ph{color:var(--info)}.pp{color:var(--warn)}.pd{color:var(--dim)}
+.na{color:var(--acc);font-weight:700}.nb{color:var(--txt)}.nc{color:var(--dim)}
+.neo{display:flex;gap:12px;align-items:flex-start}
+.neo pre{font-family:var(--jm);font-size:calc(9px*var(--fs));line-height:1.25;color:var(--acc);text-shadow:0 0 calc(10px*var(--glow)) var(--acc-55);flex:none}
+.neo .nfo{font-size:calc(10px*var(--fs));line-height:1.6;min-width:0}
+.palrow{display:flex;gap:4px;margin-top:2px}
+.palrow i{width:16px;height:10px;border-radius:3px}
+.cursor{display:inline-block;vertical-align:text-bottom;background:var(--acc);box-shadow:0 0 calc(9px*var(--glow)) var(--acc-55);animation:blink 1.05s steps(1) infinite}
+body[data-cursor=block] .cursor{width:calc(7.5px*var(--fs));height:calc(14px*var(--fs))}
+body[data-cursor=bar] .cursor{width:2px;height:calc(14px*var(--fs))}
+body[data-cursor=line] .cursor{width:calc(7.5px*var(--fs));height:2px}
+.keys{display:flex;gap:5px;padding:8px 10px;border-top:1px solid var(--line);background:var(--sur);flex:none;overflow-x:auto}
+.keys::-webkit-scrollbar{height:4px}
+.kbtn{flex:1;min-width:33px;padding:8px 0;border-radius:9px;border:1px solid var(--line2);background:var(--sur2);font-family:var(--jm);font-size:calc(10px*var(--fs));color:var(--mut);transition:.12s;text-align:center}
+.kbtn:hover{color:var(--acc);border-color:var(--acc-35)}
+.kbtn:active{background:var(--acc-14);color:var(--acc);box-shadow:0 0 12px var(--acc-14)}
+.kbtn.on{color:var(--warn);border-color:rgba(255,176,32,.5);background:rgba(255,176,32,.1);text-shadow:0 0 8px rgba(255,176,32,.5)}
+/* tab bar app */
+.tabbar{flex:none;display:flex;border-top:1px solid var(--line);background:rgba(13,19,16,.96);padding:7px 8px 4px}
+.tabitem{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 0;color:var(--dim);font-family:var(--jm);font-size:calc(8.5px*var(--fs));letter-spacing:.08em;border-radius:10px;transition:.18s}
+.tabitem:hover{color:var(--mut)}
+.tabitem.on{color:var(--acc);text-shadow:0 0 10px var(--acc-55)}
+.tabitem.on svg{filter:drop-shadow(0 0 6px var(--acc-55))}
+.gbar{flex:none;height:18px;display:grid;place-items:center;background:rgba(13,19,16,.96)}
+.gbar i{width:110px;height:4px;border-radius:99px;background:rgba(233,245,238,.3)}
+/* meta de cada mockup */
+.meta{background:linear-gradient(180deg,var(--sur2),var(--sur));border:1px solid var(--line);border-radius:var(--r);padding:18px 20px}
+.meta .mrow{display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}
+.mnum{font-family:var(--jm);font-weight:700;font-size:12px;color:var(--acc-ink);background:linear-gradient(120deg,var(--acc),var(--acc2));padding:3px 9px;border-radius:8px}
+.route{font-family:var(--jm);font-size:10.5px;color:var(--info);border:1px solid rgba(56,225,255,.35);background:rgba(56,225,255,.07);padding:3px 9px;border-radius:99px}
+.meta h3{font-size:17px}
+.meta p{font-size:12.5px;color:var(--mut);margin:6px 0 12px}
+.wchips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.wchip{font-family:var(--jm);font-size:9.5px;color:var(--acc);border:1px solid var(--acc-35);background:var(--acc-08);padding:3px 8px;border-radius:7px}
+body:not(.notes) .wchips,body:not(.notes) details.dart{display:none}
+details.dart{margin-top:10px;border:1px solid var(--line);border-radius:13px;overflow:hidden;background:#0B100E}
+details.dart summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:10px 14px;font-family:var(--jm);font-size:10.5px;letter-spacing:.08em;color:var(--mut);transition:.2s;user-select:none}
+details.dart summary:hover{color:var(--acc)}
+details.dart summary::-webkit-details-marker{display:none}
+details.dart summary svg{transition:.25s;color:var(--acc)}
+details.dart[open] summary svg{transform:rotate(180deg)}
+.codewrap{position:relative;border-top:1px solid var(--line)}
+pre.code{font-family:var(--jm);font-size:11px;line-height:1.6;padding:14px 16px;overflow:auto;max-height:340px;color:#C6D8CC;tab-size:2}
+pre.code::-webkit-scrollbar{height:6px;width:6px}
+.cm{color:#5F7268;font-style:italic}
+.st{color:#FFB020}
+.copybtn{position:absolute;top:8px;right:8px;z-index:2}
+/* spotlight terminal */
+.spot{display:grid;grid-template-columns:minmax(min(100%,400px),440px) 1fr;gap:40px;align-items:start}
+.spotglow{position:relative}
+.spotglow::before{content:'';position:absolute;inset:-8%;background:radial-gradient(circle at 50% 40%,var(--acc-14),transparent 65%);filter:blur(30px);z-index:0;pointer-events:none}
+.spotglow .pwrap{position:relative;z-index:1}
+.notecard{background:linear-gradient(180deg,var(--sur2),var(--sur));border:1px solid var(--line);border-radius:var(--r);padding:20px 22px;margin-bottom:16px}
+.notecard h4{font-size:14.5px;margin-bottom:10px;display:flex;align-items:center;gap:9px}
+.notecard h4 svg{color:var(--acc)}
+.ktable{width:100%;border-collapse:collapse;font-size:11.5px}
+.ktable td{padding:7px 8px;border-bottom:1px dashed var(--line);vertical-align:top}
+.ktable tr:last-child td{border:none}
+.ktable td:first-child{font-family:var(--jm);color:var(--acc);white-space:nowrap}
+.ktable td:last-child{font-family:var(--jm);color:var(--mut);font-size:10.5px}
+.bullets{list-style:none;display:flex;flex-direction:column;gap:9px}
+.bullets li{display:flex;gap:10px;font-size:12.5px;color:var(--mut);align-items:flex-start}
+.bullets li svg{flex:none;margin-top:2px;color:var(--acc)}
+.bullets b{color:var(--txt)}
+/* mapa css→flutter */
+.maptable{width:100%;border-collapse:collapse;font-size:11.5px}
+.maptable th{font-family:var(--jm);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);text-align:left;padding:8px;border-bottom:1px solid var(--line2)}
+.maptable td{padding:8px;border-bottom:1px dashed var(--line);vertical-align:top}
+.maptable td:first-child{font-family:var(--jm);color:var(--info);font-size:10.5px;white-space:nowrap}
+.maptable td:last-child{font-family:var(--jm);color:var(--acc);font-size:10.5px}
+/* export */
+.exgrid{display:grid;grid-template-columns:1.15fr .85fr;gap:26px;align-items:start}
+.expanel{background:linear-gradient(180deg,var(--sur2),var(--sur));border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.exhead{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.exhead b{font-family:var(--jm);font-size:12px;color:var(--acc)}
+.exhead .grow{flex:1}
+#dartOut{max-height:460px}
+.steps{counter-reset:paso;display:flex;flex-direction:column;gap:12px}
+.steps li{list-style:none;display:flex;gap:12px;font-size:13px;color:var(--mut);align-items:flex-start}
+.steps li::before{counter-increment:paso;content:counter(paso,decimal-leading-zero);font-family:var(--jm);font-weight:700;font-size:11px;color:var(--acc);border:1px solid var(--acc-35);background:var(--acc-08);border-radius:8px;padding:3px 7px;flex:none}
+.steps b{color:var(--txt)}
+/* footer */
+footer{border-top:1px solid var(--line);background:rgba(9,13,12,.85);position:relative;z-index:1;margin-top:40px}
+.frow{max-width:1280px;margin:0 auto;padding:34px 22px;display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.frow .grow{flex:1}
+.fnote{font-family:var(--jm);font-size:10.5px;color:var(--dim);letter-spacing:.06em}
+/* toasts */
+#toasts{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:100;display:flex;flex-direction:column;gap:9px;align-items:center;width:min(92vw,440px)}
+.toast{display:flex;align-items:center;gap:10px;background:rgba(16,23,20,.96);border:1px solid var(--acc-35);border-radius:14px;padding:11px 16px;font-family:var(--jm);font-size:11.5px;color:var(--txt);box-shadow:0 14px 40px rgba(0,0,0,.5),0 0 20px var(--acc-14);animation:tin .3s cubic-bezier(.2,1.2,.3,1);width:100%}
+.toast.warn{border-color:rgba(255,176,32,.5)}
+.toast.err{border-color:rgba(255,92,92,.5)}
+.toast svg{flex:none;color:var(--acc)}
+.toast.warn svg{color:var(--warn)}.toast.err svg{color:var(--err)}
+.toast .grow{flex:1}
+.toast button{font-family:var(--jm);font-size:10.5px;font-weight:700;color:var(--acc);border:1px solid var(--acc-35);padding:4px 10px;border-radius:8px;background:var(--acc-08)}
+.toast.out{animation:tout .25s forwards}
+@keyframes tin{from{opacity:0;transform:translateY(16px) scale(.95)}}
+@keyframes tout{to{opacity:0;transform:translateY(10px) scale(.95)}}
+/* responsive */
+@media (max-width:900px){.hero{grid-template-columns:1fr}.heroTerm{max-width:440px}.spot{grid-template-columns:1fr}.exgrid{grid-template-columns:1fr}}
+@media (min-width:1120px){
+  #rail{position:fixed;left:0;top:var(--head-h);bottom:0;width:296px;flex-direction:column;overflow-y:auto;overflow-x:hidden;border-right:1px solid var(--line);border-bottom:none;padding:18px 16px;gap:16px;mask-image:none;-webkit-mask-image:none}
+  #rail::-webkit-scrollbar{width:6px}
+  .rlabel{border-right:none;border-bottom:1px solid var(--line);padding:0 0 12px;margin:0}
+  .ctl{border-right:none;border-bottom:1px dashed var(--line);padding:0 0 14px;min-width:0}
+  .ctl:last-child{border-bottom:none}
+  input[type=range]{width:100%}
+  .tglchips{flex-wrap:wrap}
+  main,footer .frow{margin-left:296px}
+  .ticker{margin-left:296px}
+  section{padding-left:34px;padding-right:34px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001s !important;animation-iteration-count:1 !important;transition-duration:.001s !important}
+  html{scroll-behavior:auto}
+  .rv{opacity:1;transform:none}
+}
+</style>
+</head>
+<body data-cursor="block" class="scan notes frame">
+<div class="aura" id="aura" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i></div>
+<div class="grain" aria-hidden="true"></div>
+
+<header id="top">
+  <div class="hrow">
+    <a class="brand" href="#inicio" data-goto="inicio"><span class="bmark">❯_</span>BrowKnow<span class="caret"></span></a>
+    <span class="vchip">MOCKUPS v1.0</span>
+    <nav aria-label="Secciones">
+      <a class="nlink" data-sec="sistema" href="#sistema">SISTEMA</a>
+      <a class="nlink" data-sec="flujo" href="#flujo">FLUJO</a>
+      <a class="nlink" data-sec="terminal" href="#terminal">TERMINAL</a>
+      <a class="nlink" data-sec="personalizacion" href="#personalizacion">TEMAS</a>
+      <a class="nlink" data-sec="gestion" href="#gestion">GESTIÓN</a>
+      <a class="nlink" data-sec="export" href="#export">EXPORT</a>
+    </nav>
+    <div class="hact">
+      <button class="btn pri sm" data-dl="dart" aria-label="Descargar theme.dart">⤓ theme.dart</button>
+      <button class="btn sm" data-dl="json" aria-label="Descargar tokens.json">{ } JSON</button>
+    </div>
+  </div>
+</header>
+
+<aside id="rail" aria-label="Cabina de control — ajustes en vivo">
+  <div class="rlabel"><b>CABINA DE CONTROL</b><span><i id="saveDot"></i>estado guardado · en vivo</span></div>
+  <div class="ctl"><span class="cl">Tema CRT</span>
+    <div class="tdots">
+      <button class="tdot" data-theme="fosforo" data-n="Fósforo" style="background:linear-gradient(135deg,#3BFF8B,#38E1FF)" aria-label="Tema Fósforo"></button>
+      <button class="tdot" data-theme="ambar" data-n="Ámbar" style="background:linear-gradient(135deg,#FFB020,#FF6A3D)" aria-label="Tema Ámbar CRT"></button>
+      <button class="tdot" data-theme="plasma" data-n="Plasma" style="background:linear-gradient(135deg,#FF4FA3,#9D6BFF)" aria-label="Tema Plasma"></button>
+      <button class="tdot" data-theme="hielo" data-n="Hielo" style="background:linear-gradient(135deg,#38E1FF,#7CFFB2)" aria-label="Tema Hielo"></button>
+    </div>
+  </div>
+  <div class="ctl"><span class="cl">Acento propio</span>
+    <div class="accwrap"><input type="color" data-key="accent" value="#3BFF8B" aria-label="Color de acento"><button class="minix" data-act="acc-clear" title="Volver al acento del tema" aria-label="Limpiar acento">✕</button></div>
+  </div>
+  <div class="ctl"><span class="cl">Esquinas <b class="val" data-val="radius">20 px</b></span><input type="range" data-key="radius" min="0" max="28" step="1" value="20" aria-label="Radio de esquinas"></div>
+  <div class="ctl"><span class="cl">Tipografía <b class="val" data-val="font">×1.00</b></span><input type="range" data-key="font" min="0.85" max="1.25" step="0.05" value="1" aria-label="Escala tipográfica"></div>
+  <div class="ctl"><span class="cl">Densidad</span>
+    <div class="seg"><button data-dens="0.88">S</button><button data-dens="1">M</button><button data-dens="1.12">L</button></div>
+  </div>
+  <div class="ctl"><span class="cl">Resplandor <b class="val" data-val="glow">60%</b></span><input type="range" data-key="glow" min="0" max="1" step="0.05" value="0.6" aria-label="Resplandor CRT"></div>
+  <div class="ctl"><span class="cl">Cursor</span>
+    <select data-key="cursor" aria-label="Estilo de cursor"><option value="block">▮ bloque</option><option value="bar">▏barra</option><option value="line">▁ subrayado</option></select>
+  </div>
+  <div class="ctl"><span class="cl">Motor Linux</span>
+    <div class="seg"><button data-backend="proot">proot</button><button data-backend="chroot">chroot</button></div>
+  </div>
+  <div class="ctl"><span class="cl">Capas</span>
+    <div class="tglchips">
+      <label class="tgl"><input type="checkbox" data-key="scan" checked><span>Scanlines</span></label>
+      <label class="tgl"><input type="checkbox" data-key="grid"><span>Rejilla 8pt</span></label>
+      <label class="tgl"><input type="checkbox" data-key="notes" checked><span>Notas Flutter</span></label>
+      <label class="tgl"><input type="checkbox" data-key="frame" checked><span>Marco</span></label>
+      <label class="tgl"><input type="checkbox" data-key="live" checked><span>Demo viva</span></label>
+    </div>
+  </div>
+  <div class="ctl"><span class="cl">Acciones</span>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn sm" data-act="rand">🎲 Aleatorio</button>
+      <button class="btn sm dgr" data-act="reset">↺ Reset</button>
+    </div>
+  </div>
+</aside>
+
+<main>
+  <!-- ============ HERO ============ -->
+  <section class="hero" id="inicio">
+    <div class="wm" id="wm" aria-hidden="true">❯_</div>
+    <div>
+      <p class="kick rv">// SERIE DE MOCKUPS · FLUTTER UI × RUST CORE</p>
+      <h1 class="rv" style="--d:60ms">Brow<span class="grad">Know</span><br>Linux de bolsillo.</h1>
+      <p class="sub rv" style="--d:120ms">Ocho pantallas verticales con un mismo lenguaje visual <b>CRT-fósforo</b>, para una terminal que instala y ejecuta <b>BrowKnow Linux</b> con motor <b>proot o chroot a elección</b>. Núcleo en <b>Rust</b>, interfaz <b>100% Flutter/Dart</b>: cada píxel de esta serie tiene su widget equivalente.</p>
+      <div class="chips rv" style="--d:180ms">
+        <span class="chip acc">360×760 dp · mobile-first</span><span class="chip">Rust · bk-core 0.9</span><span class="chip info">flutter_rust_bridge 2.x</span><span class="chip warn">proot ⇄ chroot</span><span class="chip mag">4 temas CRT</span><span class="chip">rejilla 8 pt</span>
+      </div>
+      <div class="hcta rv" style="--d:240ms">
+        <button class="btn pri" data-goto="flujo">Ver las 8 pantallas ↓</button>
+        <button class="btn" data-dl="dart">⤓ theme.dart en vivo</button>
+        <button class="btn" data-goto="sistema">Sistema visual</button>
+      </div>
+      <div class="hstats rv" style="--d:300ms">
+        <div class="hstat"><b>08</b><span>pantallas</span></div>
+        <div class="hstat"><b>04</b><span>temas</span></div>
+        <div class="hstat"><b>28</b><span>tokens</span></div>
+        <div class="hstat"><b>02</b><span>motores</span></div>
+      </div>
+    </div>
+    <div class="heroTerm rv" style="--d:200ms" aria-hidden="true">
+      <div class="htBar"><i style="background:#FF5C5C"></i><i style="background:#FFB020"></i><i style="background:#34D97B"></i><em>dev@browknow — bksh</em></div>
+      <div class="htBody">
+        <div><span class="pu">dev</span><span class="pd">@</span><span class="ph">browknow</span><span class="pd">:</span><span class="pp">~</span><span class="pd">$</span> bk start --engine proot</div>
+        <div class="adim">▸ montando rootfs · aarch64 · 412 MB</div>
+        <div class="aok">✔ sesión lista en 0.8 s · 60 fps</div>
+        <div><span class="pu">dev</span><span class="pd">@</span><span class="ph">browknow</span><span class="pd">:</span><span class="pp">~</span><span class="pd">$</span> <span class="gl aacc">neofetch</span><span class="cursor"></span></div>
+        <div class="scanfx"></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="ticker" aria-hidden="true"><div class="tk" id="tk"></div></div>
+
+  <!-- ============ SISTEMA ============ -->
+  <section id="sistema">
+    <div class="shead rv"><span class="idx">01</span>
+      <p class="kick">// LENGUAJE COMPARTIDO</p>
+      <h2>Sistema visual «Fósforo»</h2>
+      <p>Un solo ADN para las 8 pantallas: superficies verde-tinta, bordes de 1 px, resplandor de tubo CRT y mono para todo lo que sea dato. Toca cualquier muestra de color para copiar su hex.</p>
+    </div>
+    <div class="dsgrid">
+      <div class="dscard rv"><h3>Paleta núcleo</h3><p class="cap">Color · 0xFF… · click para copiar</p><div class="palgrid" id="palGrid"></div></div>
+      <div class="dscard rv" style="--d:80ms"><h3>Escala tipográfica</h3><p class="cap">Space Grotesk + JetBrains Mono · google_fonts</p>
+        <div class="typerow"><span style="font-size:28px;font-weight:700">Display 28</span><code>SG w700 · ls -0.5</code></div>
+        <div class="typerow"><span style="font-size:20px;font-weight:600">Título 20</span><code>SG w600</code></div>
+        <div class="typerow"><span style="font-size:13.5px">Cuerpo 13.5 — texto de interfaz</span><code>SG w400 · h 1.5</code></div>
+        <div class="typerow"><span class="mono" style="font-size:12.5px">mono 12.5 · terminal y datos</span><code>JM w400 · h 1.4</code></div>
+        <div class="typerow"><span class="mono" style="font-size:10.5px;letter-spacing:.18em;color:var(--acc)">CAPTION 10.5 · TRACKING</span><code>JM w500 · ls 1.8</code></div>
+      </div>
+      <div class="dscard rv" style="--d:120ms"><h3>Primitivas vivas</h3><p class="cap">Tócalas · equivalencia Flutter debajo</p>
+        <p class="primcap">FilledButton · Ink + LinearGradient</p>
+        <div class="primrow"><button class="btn pri" data-act="demo">Instalar distro</button><button class="btn" data-act="demo">Cancelar</button><button class="btn dgr" data-act="demo">Eliminar</button></div>
+        <p class="primcap">Switch.adaptive · Slider · SegmentedButton</p>
+        <div class="primrow">
+          <label class="sw2"><input type="checkbox" checked aria-label="Demo switch"><span class="tr"></span><span class="th"></span></label>
+          <input type="range" min="0" max="100" value="68" data-demo aria-label="Demo slider" style="width:130px">
+          <div class="seg"><button class="on" data-segdemo>proot</button><button data-segdemo>chroot</button></div>
+        </div>
+        <p class="primcap">LinearProgressIndicator · Chip</p>
+        <div class="primrow" style="flex-direction:column;align-items:stretch">
+          <div class="pbar"><i style="width:68%"></i></div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap"><span class="chip ok">✓ sha256</span><span class="chip acc">aarch64</span><span class="chip warn">root</span><span class="chip mag">snapshot</span></div>
+        </div>
+      </div>
+      <div class="dscard rv" style="--d:160ms"><h3>Espaciado · radios · elevación</h3><p class="cap">Rejilla 8pt · BorderRadius.circular</p>
+        <div class="toksp" style="margin-bottom:18px">
+          <div><div class="sp" style="width:4px;height:22px"></div><small>4</small></div>
+          <div><div class="sp" style="width:8px;height:22px"></div><small>8</small></div>
+          <div><div class="sp" style="width:12px;height:22px"></div><small>12</small></div>
+          <div><div class="sp" style="width:16px;height:22px"></div><small>16</small></div>
+          <div><div class="sp" style="width:24px;height:22px"></div><small>24</small></div>
+          <div><div class="sp" style="width:32px;height:22px"></div><small>32</small></div>
+        </div>
+        <div class="radrow" style="margin-bottom:18px">
+          <div style="border-radius:8px">8</div><div style="border-radius:14px">14</div><div style="border-radius:20px">20</div><div style="border-radius:28px">28</div><div style="border-radius:var(--r);border-color:var(--acc);color:var(--acc)">var</div>
+        </div>
+        <div class="primrow">
+          <div class="acard" style="width:86px;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.4)"><span class="alabel">sm</span></div>
+          <div class="acard" style="width:86px;text-align:center;box-shadow:0 12px 34px rgba(0,0,0,.55)"><span class="alabel">md</span></div>
+          <div class="acard" style="width:86px;text-align:center;box-shadow:0 0 26px var(--acc-14);border-color:var(--acc-35)"><span class="alabel aacc">glow</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FLUJO 01–04 ============ -->
+  <section id="flujo">
+    <div class="shead rv"><span class="idx">02</span>
+      <p class="kick">// PRIMER ARRANQUE → PRIMERA SESIÓN</p>
+      <h2>Flujo de instalación</h2>
+      <p>Del splash al rootfs verificado. La elección <b style="color:var(--acc)">proot / chroot</b> de la pantalla 03 es real: cámbiala y observa cómo se propagan los badges de la 04, la 05 y la 07. Los botones «Continuar» navegan por la serie.</p>
+    </div>
+    <div class="mgrid" id="gridFlujo"></div>
+  </section>
+
+  <!-- ============ TERMINAL 05 ============ -->
+  <section id="terminal">
+    <div class="shead rv"><span class="idx">03</span>
+      <p class="kick">// EL CORAZÓN DE LA APP</p>
+      <h2>La terminal, viva</h2>
+      <p>No es una captura: escribe sola, y también te deja tomar el mando. Prueba <span class="mono aacc">↑</span> para recuperar del historial, <span class="mono aacc">⇥</span> para autocompletar y <span class="mono aacc">⏎</span> para ejecutar. <span class="mono">neofetch · uname · ls · pwd · bk install · clear · help</span>.</p>
+    </div>
+    <div class="spot">
+      <div class="spotglow rv" id="spotTerm"></div>
+      <div>
+        <div class="notecard rv"><h4><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg>Teclas extra → Flutter</h4>
+          <table class="ktable"><tbody>
+            <tr><td>ESC / ⇥ TAB</td><td>LogicalKeyboardKey.escape / tab · Shortcuts + Actions</td></tr>
+            <tr><td>CTRL / ALT</td><td>latch en Riverpod · prefijo C- / A- en el bridge FFI</td></tr>
+            <tr><td>⏎ / ↑ ↓</td><td>envío al isolate Rust · historial circular en memoria</td></tr>
+            <tr><td>selección</td><td>SelectionArea + Text.rich · copia con Clipboard.setData</td></tr>
+            <tr><td>pinch zoom</td><td>GestureDetector.onScaleUpdate → escala de fuente (fs)</td></tr>
+          </tbody></table>
+        </div>
+        <div class="notecard rv" style="--d:80ms"><h4><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h8l-1 8 11-13h-8z"/></svg>Rendimiento · 60 fps reales</h4>
+          <ul class="bullets">
+            <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg><span><b>ListView.builder</b> con spans pre-pintados: el parseo ANSI ocurre en Rust, Flutter solo maqueta.</span></li>
+            <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg><span><b>RepaintBoundary</b> alrededor del viewport; el glow es <span class="mono">TextStyle.shadows</span>, no un shader por frame.</span></li>
+            <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg><span>Scanlines con un <b>CustomPainter</b> estático (líneas cada 3 px, opacidad ligada al token glow).</span></li>
+            <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg><span>PTY ↔ UI por <b>flutter_rust_bridge</b> en streams; latencia objetivo &lt; 1 ms como muestra el chip.</span></li>
+          </ul>
+        </div>
+        <div class="notecard rv" style="--d:140ms"><h4><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/></svg>Motor visible, siempre</h4>
+          <p style="font-size:12.5px;color:var(--mut)">El chip de la barra de estado refleja el motor elegido en la pantalla 03 (<span class="mono aacc" id="motNote">proot · sin root</span>). En Flutter es un mismo provider leído por las 4 pantallas: una sola fuente de verdad.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PERSONALIZACIÓN 06 ============ -->
+  <section id="personalizacion">
+    <div class="shead rv"><span class="idx">04</span>
+      <p class="kick">// HERMOSA Y PERSONALIZABLE</p>
+      <h2>Apariencia, de verdad</h2>
+      <p>Los controles dentro de este teléfono <b>funcionan sobre toda la serie</b>: temas, tamaño de fuente, interlineado, opacidad, cursor y scanlines escriben en los mismos tokens que la cabina de control. Así se sentirá la app final.</p>
+    </div>
+    <div class="spot">
+      <div class="spotglow rv" id="spotTheme"></div>
+      <div>
+        <div class="notecard rv"><h4><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 2-2v-1a2 2 0 0 1 2-2h1a3 3 0 0 0 3-3 9 9 0 0 0-9-10z"/><circle cx="7.5" cy="11" r="1" fill="currentColor"/><circle cx="11" cy="7.5" r="1" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1" fill="currentColor"/></svg>Tokens aplicados ahora mismo</h4>
+          <div class="codewrap" style="border:1px solid var(--line);border-radius:12px;overflow:hidden"><pre class="code" id="liveTokens" style="max-height:280px"></pre></div>
+        </div>
+        <div class="notecard rv" style="--d:80ms"><h4><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 8h10M18 8h2M4 16h2M10 16h10"/><circle cx="16" cy="8" r="2.4"/><circle cx="8" cy="16" r="2.4"/></svg>Arquitectura del tema</h4>
+          <ul class="bullets">
+            <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg><span><b>ThemeExtension&lt;BkTokens&gt;</b> con acento, glow, fs, lh y opacidad; se persiste en shared_preferences.</span></li>
+            <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg><span>Los 4 temas son <b>semillas</b>: el resto de la paleta se deriva (superficies teñidas, bordes, glow) para que nada quede gris por defecto.</span></li>
+            <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg><span>Cambiar tema anima con <b>AnimatedTheme</b> (300 ms, curve.easeOutCubic) — idéntico a esta página.</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ GESTIÓN 07–08 ============ -->
+  <section id="gestion">
+    <div class="shead rv"><span class="idx">05</span>
+      <p class="kick">// DISTROS VIVAS Y NÚCLEO RUST</p>
+      <h2>Gestión y ajustes</h2>
+      <p>Inicia, detén, crea snapshots y elimina con <b>deshacer</b> (prueba la papelera). El borrado del rootfs pide doble confirmación, igual que el AlertDialog propuesto en las notas.</p>
+    </div>
+    <div class="mgrid" id="gridGestion"></div>
+  </section>
+
+  <!-- ============ EXPORT ============ -->
+  <section id="export">
+    <div class="shead rv"><span class="idx">06</span>
+      <p class="kick">// 100% REPRODUCIBLE EN FLUTTER/DART</p>
+      <h2>Llévate el tema</h2>
+      <p>Este archivo Dart se genera en vivo con los valores actuales de la cabina. Descárgalo, pégalo en tu proyecto y las 8 pantallas heredan exactamente este estilo.</p>
+    </div>
+    <div class="exgrid">
+      <div class="expanel rv">
+        <div class="exhead"><b>lib/theme/bk_theme.dart</b><span class="chip acc">generado en vivo</span><span class="grow"></span>
+          <button class="btn sm" data-copy="#dartOut">⧉ Copiar</button>
+          <button class="btn pri sm" data-dl="dart">⤓ .dart</button>
+          <button class="btn sm" data-dl="json">⤓ tokens.json</button>
+        </div>
+        <pre class="code" id="dartOut" style="border-top:1px solid var(--line)"></pre>
+      </div>
+      <div>
+        <div class="expanel rv" style="--d:80ms;margin-bottom:18px">
+          <div class="exhead"><b>pubspec.yaml</b><span class="grow"></span><button class="btn sm" data-copy="#pubspecPre">⧉ Copiar</button></div>
+          <pre class="code" id="pubspecPre" style="border-top:1px solid var(--line);max-height:220px"></pre>
+        </div>
+        <div class="dscard rv" style="--d:120ms;margin-bottom:18px">
+          <h3>Ruta de reproducción</h3><p class="cap">4 pasos · sin dependencias frágiles</p>
+          <ol class="steps">
+            <li><span><b>flutter create browknow_ui</b> y añade las dependencias de arriba.</span></li>
+            <li><span>Copia <b>bk_theme.dart</b> y envuelve la app en <span class="mono">Theme(data: buildBkTheme())</span>.</span></li>
+            <li><span>Monta cada pantalla con el <b>árbol Flutter</b> adjunto a su mockup (botón «árbol Flutter»).</span></li>
+            <li><span>Conecta el PTY real con <b>flutter_rust_bridge</b>: la UI ya espera streams de líneas ANSI-parseadas.</span></li>
+          </ol>
+        </div>
+        <div class="dscard rv" style="--d:160ms">
+          <h3>Mapa CSS → Flutter</h3><p class="cap">todo lo usado en los teléfonos tiene equivalente</p>
+          <table class="maptable"><thead><tr><th>En el mockup</th><th>En Flutter/Dart</th></tr></thead><tbody>
+            <tr><td>linear-gradient</td><td>BoxDecoration · LinearGradient</td></tr>
+            <tr><td>border 1px + radius</td><td>Border.all + BorderRadius.circular</td></tr>
+            <tr><td>box-shadow / glow</td><td>BoxShadow · TextStyle.shadows</td></tr>
+            <tr><td>letter-spacing</td><td>TextStyle.letterSpacing</td></tr>
+            <tr><td>scanlines CRT</td><td>CustomPainter (líneas cada 3 px)</td></tr>
+            <tr><td>opacidad del fondo</td><td>Color.withOpacity(op)</td></tr>
+            <tr><td>scrollbar fina</td><td>Scrollbar(thickness: 4, thumbColor)</td></tr>
+            <tr><td>switch / slider / seg</td><td>Switch.adaptive · Slider · SegmentedButton</td></tr>
+            <tr><td>tab bar inferior</td><td>NavigationBar + NavigationDestination</td></tr>
+            <tr><td>cursor parpadeante</td><td>AnimationController + AnimatedOpacity</td></tr>
+          </tbody></table>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="frow">
+    <a class="brand" href="#inicio" data-goto="inicio" style="font-size:15px"><span class="bmark" style="width:28px;height:28px;font-size:12px">❯_</span>BrowKnow</a>
+    <span class="fnote grow">Sistema visual v1.0 · 8 pantallas · Flutter UI × Rust core · 2026</span>
+    <button class="btn sm" data-dl="dart">⤓ theme.dart</button>
+    <button class="btn sm" data-goto="inicio">↑ Volver arriba</button>
+  </div>
+</footer>
+
+<div id="toasts" role="status" aria-live="polite"></div>
+
+<script>
+(function(){'use strict';
+/* ================= HELPERS ================= */
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const hl=c=>{let h=esc(c);h=h.replace(/(\/\/[^\n]*)/g,'<span class="cm">$1</span>');h=h.replace(/'[^'\n]*'/g,m=>'<span class="st">'+m+'</span>');return h;};
+const hexA=(hex,a)=>{const n=parseInt(hex.slice(1),16);return 'rgba('+((n>>16)&255)+','+((n>>8)&255)+','+(n&255)+','+a+')';};
+const ff=hex=>'0xFF'+hex.slice(1).toUpperCase();
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function ic(n,s){s=s||16;const P={
+term:'<path d="M4 17l6-5-6-5M12 19h8"/>',
+cpu:'<rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9.5" y="9.5" width="5" height="5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 2v3M19 2v3M5 19v3M19 19v3"/>',
+shield:'<path d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/>',
+zap:'<path d="M13 2L3 14h8l-1 8 11-13h-8z"/>',
+check:'<path d="M4 12l5 5L20 6"/>',
+x:'<path d="M6 6l12 12M18 6L6 18"/>',
+play:'<path d="M8 5l11 7-11 7z" fill="currentColor" stroke="none"/>',
+stop:'<rect x="7" y="7" width="10" height="10" rx="1.5" fill="currentColor" stroke="none"/>',
+dl:'<path d="M12 3v11M7 10l5 5 5-5M4 20h16"/>',
+copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5h10"/>',
+slid:'<path d="M4 8h10M18 8h2M4 16h2M10 16h10"/><circle cx="16" cy="8" r="2.4"/><circle cx="8" cy="16" r="2.4"/>',
+pal:'<path d="M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 2-2v-1a2 2 0 0 1 2-2h1a3 3 0 0 0 3-3 9 9 0 0 0-9-10z"/><circle cx="7.5" cy="11" r="1" fill="currentColor"/><circle cx="11" cy="7.5" r="1" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1" fill="currentColor"/>',
+fold:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>',
+layer:'<path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"/>',
+kb:'<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>',
+chev:'<path d="M6 9l6 6 6-6"/>',
+arr:'<path d="M5 12h14M13 6l6 6-6 6"/>',
+ur:'<path d="M7 17L17 7M8 7h9v9"/>',
+plus:'<path d="M12 5v14M5 12h14"/>',
+wifi:'<path d="M2 9a15 15 0 0 1 20 0M5.5 12.5a10 10 0 0 1 13 0M9 16a5 5 0 0 1 6 0"/><circle cx="12" cy="19" r="1.2" fill="currentColor" stroke="none"/>',
+dice:'<rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.3" fill="currentColor" stroke="none"/><circle cx="15.5" cy="8.5" r="1.3" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="8.5" cy="15.5" r="1.3" fill="currentColor" stroke="none"/><circle cx="15.5" cy="15.5" r="1.3" fill="currentColor" stroke="none"/>',
+box:'<path d="M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"/>',
+spark:'<path d="M12 2l2.2 6.6L21 11l-6.8 2.4L12 20l-2.2-6.6L3 11l6.8-2.4z" fill="currentColor" stroke="none"/>',
+gauge:'<path d="M12 14l4-4M5 19a9 9 0 1 1 14 0"/>'
+}[n]||'';return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+P+'</svg>';}
+
+/* ================= ESTADO ================= */
+const THEMES={
+ fosforo:{n:'Fósforo',a:'#3BFF8B',b:'#38E1FF',ink:'#03130A',tb:'#0A120D'},
+ ambar:{n:'Ámbar CRT',a:'#FFB020',b:'#FF6A3D',ink:'#1A0E00',tb:'#120E07'},
+ plasma:{n:'Plasma',a:'#FF4FA3',b:'#9D6BFF',ink:'#1A0410',tb:'#120A10'},
+ hielo:{n:'Hielo',a:'#38E1FF',b:'#7CFFB2',ink:'#031014',tb:'#081014'}
+};
+const DEF={theme:'fosforo',accent:'',radius:20,font:1,dens:1,glow:.6,lh:1.4,op:.94,cursor:'block',scan:true,grid:false,notes:true,frame:true,live:true,backend:'proot'};
+let S=Object.assign({},DEF);
+try{const raw=localStorage.getItem('bk-mockups-v1');if(raw)S=Object.assign({},DEF,JSON.parse(raw));}catch(e){}
+let saveT=null;
+function save(){try{localStorage.setItem('bk-mockups-v1',JSON.stringify(S));}catch(e){}
+ const d=$('#saveDot');if(d){d.classList.add('ping');clearTimeout(saveT);saveT=setTimeout(()=>d.classList.remove('ping'),700);}}
+const D={bk:{run:true,hidden:false},deb:{run:false,hidden:false}};
+
+/* ================= SNIPPETS DART ================= */
+const DART={
+d01:`// 01_splash.dart — arranque del núcleo Rust
+Scaffold(
+  backgroundColor: Bk.tinta,
+  body: Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
+    Container( // logo 88x88
+      width: 88, height: 88,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(colors: [Bk.acento, Bk.acento2]),
+        borderRadius: BorderRadius.circular(Bk.radio),
+        boxShadow: [BoxShadow(color: Bk.glow35, blurRadius: 40)]),
+      child: const Center(child: Text('>_', style: TextStyle(fontSize: 34))),
+    ),
+    const SizedBox(height: 24),
+    Text('BROWKNOW', style: GoogleFonts.jetBrainsMono(letterSpacing: 6)),
+    // checks: Future.wait sobre el bridge FFI
+    const BkBootCheck(label: 'bk-core 0.9.2', done: true),
+    const BkBootCheck(label: 'bridge FFI', done: true),
+    const BkBootCheck(label: 'rootfs', done: false), // spinner
+    LinearProgressIndicator(value: 0.72, color: Bk.acento),
+  ])),
+)`,
+d02:`// 02_onboarding.dart — PageView de 3 hojas
+Scaffold(body: SafeArea(child: Column(children: [
+  const BkStatusBar(),
+  Expanded(child: PageView(controller: _pc, children: [
+    Column(children: [
+      const BkMiniTerm(),            // Container + Text.rich, glow
+      Text('Linux real, en tu bolsillo',
+        style: GoogleFonts.spaceGrotesk(fontSize: 26, fontWeight: FontWeight.w700)),
+      const BkFeature(icon: Icons.memory, text: 'Núcleo Rust a 60 fps'),
+      const BkFeature(icon: Icons.shield_outlined, text: 'proot sin root · chroot nativo'),
+      const BkFeature(icon: Icons.palette_outlined, text: 'Temas CRT personalizables'),
+    ]),
+    // hojas 2 y 3...
+  ])),
+  const BkDots(count: 3, index: 0),  // Row de AnimatedContainer
+  BkPrimaryButton(label: 'Comenzar', onTap: () => context.go('/motor')),
+])))`,
+d03:`// 03_motor.dart — elección proot / chroot (Riverpod)
+final motor = ref.watch(motorProvider); // 'proot' | 'chroot'
+Column(children: [
+  const BkHeader(kick: '// PASO 1 · MOTOR', title: 'Elige cómo ejecutar'),
+  BkEngineCard(
+    icon: Icons.shield_outlined, name: 'proot', badge: 'SIN ROOT',
+    selected: motor == 'proot',
+    onTap: () => ref.read(motorProvider.notifier).set('proot'),
+    specs: const {'Velocidad': 3, 'Aislamiento': 'Alto', 'Requisitos': 'Ninguno'},
+  ),
+  BkEngineCard(icon: Icons.bolt, name: 'chroot', badge: 'REQUIERE ROOT',
+    selected: motor == 'chroot', warn: true,
+    onTap: () => ref.read(motorProvider.notifier).set('chroot')),
+  if (motor == 'chroot') const BkBanner.warn('Necesitas root + Magisk'),
+  BkPrimaryButton(label: 'Continuar con ' + motor,
+    onTap: () => context.go('/instalar')),
+])
+// AnimatedContainer(200ms) para borde + glow del seleccionado`,
+d04:`// 04_instalar.dart — progreso streamed desde Rust
+StreamBuilder<InstallState>(
+  stream: bkCore.install(rootfs: 'browknow-24.12-aarch64', engine: motor),
+  builder: (_, snap) {
+    final st = snap.data ?? InstallState.idle();
+    return Column(children: [
+      BkDistroTile(name: 'BrowKnow Linux', size: '412 MB', arch: 'aarch64'),
+      DropdownButtonFormField<String>( // mirror
+        value: mirror, items: mirrors, onChanged: setMirror),
+      ...st.steps.map((s) => BkStep(s)), // done / active / pending
+      LinearProgressIndicator(value: st.pct / 100),
+      BkLogBox(lines: st.log),           // ListView + Scrollbar(4)
+      Row(children: [
+        OutlinedButton(onPressed: st.togglePause, child: Text(st.paused ? 'Reanudar' : 'Cancelar')),
+        if (st.done) BkPrimaryButton(label: 'Abrir terminal',
+          onTap: () => context.go('/terminal')),
+      ]),
+    ]);
+  },
+)`,
+d05:`// 05_terminal.dart — viewport de 60 fps
+Scaffold(backgroundColor: Bk.tinta, body: SafeArea(child: Column(children: [
+  const BkStatusBar(),
+  BkSessionTabs(tabs: const ['bk', 'htop']),      // TabBar isScrollable
+  BkStatusStrip(engine: motor, latency: '0.4 ms'),
+  Expanded(child: RepaintBoundary(child: Stack(children: [
+    Container(color: Bk.termBg.withOpacity(opacidad)),
+    SelectionArea(child: Scrollbar(thickness: 4, child: ListView.builder(
+      controller: _sc, padding: const EdgeInsets.all(12),
+      itemCount: lineas.length,
+      itemBuilder: (_, i) => Text.rich(lineas[i], // spans ANSI desde Rust
+        style: GoogleFonts.jetBrainsMono(fontSize: 12.5 * fs, height: lh,
+          shadows: [Shadow(color: Bk.glow55, blurRadius: 10 * glow)])),
+    ))),
+    if (scanlines) const CustomPaint(painter: BkScanlines(), size: Size.infinite),
+  ]))),
+  const BkExtraKeys(),   // ESC TAB CTRL ALT enter y flechas
+  const BkTabBar(index: 0),
+])))`,
+d06:`// 06_apariencia.dart — todo escribe en BkTokens
+final t = ref.watch(tokensProvider);
+ListView(padding: const EdgeInsets.all(18), children: [
+  const BkHeader(kick: '// TEMAS', title: 'Apariencia'),
+  GridView.count(crossAxisCount: 2, shrinkWrap: true, children: [
+    for (final s in BkSeeds.all) BkThemeCard(seed: s,
+      selected: t.seed == s, onTap: () => ref.read(tokensProvider.notifier).seed(s)),
+  ]),
+  BkSlider(label: 'Tamaño de fuente', value: t.fs * 13, min: 12, max: 17),
+  BkSlider(label: 'Interlineado', value: t.lh, min: 1.2, max: 1.6),
+  BkSlider(label: 'Opacidad del fondo', value: t.op, min: .6, max: 1),
+  SegmentedButton<BkCursor>(segments: bloqueBarraLinea, selected: {t.cursor}),
+  SwitchListTile.adaptive(title: const Text('Scanlines CRT'), value: t.scan),
+  SwitchListTile.adaptive(title: const Text('Ligaduras'), value: t.liga),
+  Wrap(children: [for (final c in t.paleta) BkSwatch(color: c)]), // tap copia
+])`,
+d07:`// 07_distros.dart — cards con acciones y deshacer
+ListView(children: [
+  const BkHeader(kick: '// DISTROS', title: 'Tus sistemas'),
+  BkStorageBar(usado: 1.2, total: 8), // Stack + FractionallySizedBox
+  for (final d in distros) BkDistroCard(
+    distro: d,
+    badge: d.engine == 'proot' ? BkChip.ok('proot') : BkChip.warn('chroot'),
+    onRun: () => bkCore.toggle(d.id),      // badge RUNNING con pulso
+    onConsole: () => context.go('/terminal'),
+    onSnapshot: () => bkCore.snapshot(d.id),
+    onDelete: () {                          // deshacer 5 s
+      ref.read(distrosProvider.notifier).remove(d.id);
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(d.name + ' eliminada'),
+        action: SnackBarAction(label: 'Deshacer', onPressed: undo)));
+    }),
+  BkDashedButton(label: 'Instalar nueva distro', onTap: () => context.go('/motor')),
+])`,
+d08:`// 08_ajustes.dart — núcleo, rendimiento, peligro
+ListView(children: [
+  const BkHeader(kick: '// SISTEMA', title: 'Ajustes'),
+  BkCoreCard(version: 'bk-core 0.9.2', chip: BkChip.rust('RUST'),
+    stats: const {'Latencia': '0.4 ms', 'FPS': '60', 'Hilos': '4', 'FFI': 'ok'},
+    spark: latencias),                      // CustomPainter de barras
+  SwitchListTile.adaptive(title: const Text('Wake-lock'), value: wake),
+  SwitchListTile.adaptive(title: const Text('Ahorro de batería'), value: eco),
+  SegmentedButton<String>( // mismo provider que la pantalla 03
+    segments: prootChroot, selected: {motor}),
+  BkDangerZone(child: BkDangerButton(label: 'Eliminar rootfs',
+    onTap: () => showDialog(context: context, builder: (_) => AlertDialog(
+      title: const Text('¿Eliminar rootfs?'),
+      content: const Text('Se borrarán 1.2 GB y tus snapshots.'),
+      actions: [TextButton(onPressed: pop, child: Text('Cancelar')),
+        FilledButton(onPressed: wipe, child: Text('Eliminar'))])))),
+  const BkAbout(ui: 'Flutter 3.27', bridge: 'fRB 2.7'),
+])`
+};
+
+/* ================= PLANTILLAS DE PANTALLAS ================= */
+const statusBar='<div class="island"></div><div class="sbar"><span>9:41</span><span class="sic"><span class="sig"><i></i><i></i><i></i><i></i></span>'+ic('wifi',13)+'<span class="batt"></span></span></div>';
+const gbar='<div class="gbar"><i></i></div>';
+function tabbar(on){const T=[['term','Terminal','terminal'],['fold','Distros','s07'],['pal','Temas','s06'],['slid','Ajustes','s08']];
+ return '<div class="tabbar">'+T.map((t,i)=>'<button type="button" class="tabitem'+(i===on?' on':'')+'" data-goto="'+t[2]+'">'+ic(t[0],18)+'<span>'+t[1].toUpperCase()+'</span></button>').join('')+'</div>'+gbar;}
+const logoBK=sz=>'<div style="width:'+sz+'px;height:'+sz+'px;flex:none;border-radius:calc(var(--r)*.65);background:linear-gradient(135deg,var(--acc),var(--acc2));display:grid;place-items:center;font-family:var(--jm);font-weight:700;color:var(--acc-ink);font-size:'+(sz*.34)+'px;box-shadow:0 0 22px var(--acc-35)">&gt;_</div>';
+
+const SCREENS=[
+{id:'s01',num:'01',route:'/splash',title:'Arranque del núcleo',desc:'El binario Rust despierta antes que la UI: checks del bridge FFI y del rootfs con progreso real.',chips:['Center + Column','AnimatedOpacity','LinearProgressIndicator','Future.wait'],dart:DART.d01,html:
+statusBar+`<div class="appbody" style="justify-content:center;align-items:center;text-align:center;gap:calc(18px*var(--sp))">
+  <div style="position:relative">${logoBK(88)}<div class="scanfx" style="border-radius:calc(var(--r)*.65)"></div></div>
+  <div><div class="amono glow" style="font-size:calc(21px*var(--fs));font-weight:700;letter-spacing:.34em">BROWKNOW</div>
+  <div class="alabel" style="margin-top:6px">TERMINAL LINUX · RUST CORE</div></div>
+  <div class="acard" style="width:100%;text-align:left">
+    <div class="arow" style="justify-content:space-between;padding:5px 0"><span class="amono atxt">bk-core 0.9.2</span><span class="aok">${ic('check',15)}</span></div>
+    <div class="arow" style="justify-content:space-between;padding:5px 0;border-top:1px dashed var(--line)"><span class="amono atxt">bridge FFI · flutter_rust_bridge</span><span class="aok">${ic('check',15)}</span></div>
+    <div class="arow" style="justify-content:space-between;padding:5px 0;border-top:1px dashed var(--line)"><span class="amono atxt amut">buscando rootfs…</span><span class="step act" style="padding:0"><span class="sdot" style="width:18px;height:18px"></span></span></div>
+  </div>
+  <div style="width:100%"><div class="pbar"><i style="width:72%"></i></div>
+  <div class="alabel" style="margin-top:8px;text-align:center">INICIALIZANDO · 72%</div></div>
+  <div class="amono adim" style="font-size:calc(9px*var(--fs))">rustc 1.83 · aarch64-linux-android</div>
+</div>`+gbar},
+{id:'s02',num:'02',route:'/onboarding',title:'Bienvenida',desc:'Tres promesas claras y una mini-terminal de muestra. PageView de 3 hojas con dots animados.',chips:['PageView','Text.rich + glow','FilledButton · Ink gradient','AnimatedContainer dots'],dart:DART.d02,html:
+statusBar+`<div class="appbody">
+  <div class="acard" style="padding:0;overflow:hidden"><div class="arow" style="padding:9px 12px;border-bottom:1px solid var(--line);gap:6px"><i style="width:8px;height:8px;border-radius:50%;background:var(--err)"></i><i style="width:8px;height:8px;border-radius:50%;background:var(--warn)"></i><i style="width:8px;height:8px;border-radius:50%;background:var(--ok)"></i><span class="alabel" style="margin-left:6px">bksh — demo</span></div>
+  <div class="amono" style="padding:13px 14px;font-size:calc(10.5px*var(--fs));line-height:1.8;position:relative;background:var(--term-bg)">
+    <div><span class="pu">dev</span><span class="pd">@</span><span class="ph">browknow</span><span class="pd">:$</span> bk start</div>
+    <div class="aok">✔ Linux listo en 0.8 s</div>
+    <div><span class="pu">dev</span><span class="pd">@</span><span class="ph">browknow</span><span class="pd">:$</span> <span class="cursor"></span></div>
+    <div class="scanfx"></div></div></div>
+  <div class="atitle" style="font-size:calc(25px*var(--fs))">Linux real,<br>en tu bolsillo.</div>
+  <div class="asub">Instala <b class="aacc">BrowKnow Linux</b> y úsala como una terminal nativa. Sin emuladores lentos.</div>
+  <div style="display:flex;flex-direction:column;gap:calc(11px*var(--sp))">
+    <div class="arow"><span class="ibtn on">${ic('cpu',17)}</span><div class="grow"><b class="atxt">Núcleo Rust</b><div class="asub" style="font-size:calc(11px*var(--fs))">PTY parseado a 60 fps, latencia &lt; 1 ms</div></div></div>
+    <div class="arow"><span class="ibtn on">${ic('shield',17)}</span><div class="grow"><b class="atxt">proot o chroot</b><div class="asub" style="font-size:calc(11px*var(--fs))">Sin root, o nativo si tu dispositivo lo tiene</div></div></div>
+    <div class="arow"><span class="ibtn on">${ic('pal',17)}</span><div class="grow"><b class="atxt">Hermosa y tuya</b><div class="asub" style="font-size:calc(11px*var(--fs))">4 temas CRT, fuentes, glow y cursor a tu gusto</div></div></div>
+  </div>
+  <div style="flex:1"></div>
+  <div class="arow" style="justify-content:center;gap:6px"><i style="width:20px;height:6px;border-radius:99px;background:var(--acc);box-shadow:0 0 8px var(--acc-55)"></i><i style="width:6px;height:6px;border-radius:99px;background:var(--line2)"></i><i style="width:6px;height:6px;border-radius:99px;background:var(--line2)"></i></div>
+  <button type="button" class="abtn pri" data-goto="s03">Comenzar ${ic('arr',16)}</button>
+  <button type="button" class="abtn gho" data-goto="s07">Ya tengo una distro</button>
+</div>`+gbar},
+{id:'s03',num:'03',route:'/motor',title:'Motor: proot ⇄ chroot',desc:'La decisión clave del producto. Selección real: propaga badges y avisos al resto de la serie.',chips:['Radio cards','AnimatedContainer','Banner condicional','Riverpod provider'],dart:DART.d03,html:
+statusBar+`<div class="appbody">
+  <div><div class="akick">// PASO 1 · MOTOR</div><div class="atitle">Elige cómo ejecutar</div>
+  <div class="asub" style="margin-top:4px">Podrás cambiarlo luego en Ajustes → Núcleo.</div></div>
+  <button type="button" class="acard bcard" data-backend="proot" style="text-align:left;cursor:pointer">
+    <div class="arow"><span class="ibtn">${ic('shield',18)}</span><div class="grow"><b class="atxt amono">proot</b></div><span class="achip ok">SIN ROOT</span><span class="bcheck ibtn" style="width:24px;height:24px;border-radius:50%">${ic('check',13)}</span></div>
+    <div class="asub" style="margin:9px 0 10px">Espacio de usuario. Funciona en cualquier Android, sin modificar el sistema.</div>
+    <div class="amono" style="font-size:calc(10px*var(--fs));display:flex;flex-direction:column;gap:5px">
+      <div class="arow" style="justify-content:space-between"><span class="adim">Velocidad</span><span class="aacc">★★★☆</span></div>
+      <div class="arow" style="justify-content:space-between"><span class="adim">Aislamiento</span><span class="aok">Alto</span></div>
+      <div class="arow" style="justify-content:space-between"><span class="adim">Requisitos</span><span>Ninguno</span></div></div>
+  </button>
+  <button type="button" class="acard bcard" data-backend="chroot" style="text-align:left;cursor:pointer">
+    <div class="arow"><span class="ibtn">${ic('zap',18)}</span><div class="grow"><b class="atxt amono">chroot</b></div><span class="achip warn">REQUIERE ROOT</span><span class="bcheck ibtn" style="width:24px;height:24px;border-radius:50%">${ic('check',13)}</span></div>
+    <div class="asub" style="margin:9px 0 10px">Rendimiento nativo y acceso directo al kernel. Para dispositivos rooteados.</div>
+    <div class="amono" style="font-size:calc(10px*var(--fs));display:flex;flex-direction:column;gap:5px">
+      <div class="arow" style="justify-content:space-between"><span class="adim">Velocidad</span><span class="aacc">★★★★</span></div>
+      <div class="arow" style="justify-content:space-between"><span class="adim">Aislamiento</span><span class="awarn">Medio</span></div>
+      <div class="arow" style="justify-content:space-between"><span class="adim">Requisitos</span><span>Root + Magisk</span></div></div>
+  </button>
+  <div id="warn03" class="acard warnb" hidden><div class="arow"><span class="awarn">${ic('zap',16)}</span><span class="asub awarn" style="font-size:calc(11px*var(--fs))">chroot necesita root verificado. Se comprobará con su antes de instalar.</span></div></div>
+  <div style="flex:1"></div>
+  <button type="button" class="abtn pri" data-goto="s04"><span id="cta03txt">Continuar con proot</span> ${ic('arr',16)}</button>
+</div>`+gbar},
+{id:'s04',num:'04',route:'/instalar',title:'Instalación del rootfs',desc:'Descarga, SHA-256, extracción y configuración, con log en vivo streamed desde el isolate Rust.',chips:['StreamBuilder','LinearProgressIndicator','DropdownButtonFormField','ListView log'],dart:DART.d04,html:
+statusBar+`<div class="appbody">
+  <div><div class="akick">// PASO 2 · ROOTFS</div><div class="atitle">Instalando BrowKnow</div></div>
+  <div class="acard"><div class="arow">${logoBK(44)}<div class="grow"><b class="atxt">BrowKnow Linux</b>
+    <div class="arow" style="gap:5px;margin-top:5px;flex-wrap:wrap"><span class="achip">24.12</span><span class="achip acc">aarch64</span><span class="achip">412 MB</span><span class="achip ok" id="mot04">proot · sin root</span></div></div></div></div>
+  <div><div class="alabel" style="margin-bottom:6px">MIRROR DE DESCARGA</div>
+    <select id="selMirror" style="width:100%"><option value="mirror.browknow.dev">mirror.browknow.dev · automático</option><option value="eu.mirror.browknow.dev">eu.mirror.browknow.dev · Europa</option><option value="github.com/browknow">github.com/browknow/releases</option></select></div>
+  <div class="acard" id="instSteps">
+    <div class="step act"><span class="sdot">${ic('dl',12)}</span><div class="stx grow"><b>Descargar rootfs</b><span class="spct">0%</span></div></div>
+    <div class="step"><span class="sdot">${ic('shield',12)}</span><div class="stx grow"><b>Verificar SHA-256</b><span class="spct">en espera</span></div></div>
+    <div class="step"><span class="sdot">${ic('box',12)}</span><div class="stx grow"><b>Extraer rootfs</b><span class="spct">en espera</span></div></div>
+    <div class="step"><span class="sdot">${ic('slid',12)}</span><div class="stx grow"><b>Configurar usuario y montajes</b><span class="spct">en espera</span></div></div>
+  </div>
+  <div><div class="arow" style="justify-content:space-between;margin-bottom:6px"><span class="amono glow" style="font-size:calc(15px*var(--fs));font-weight:700" id="instPct">0%</span><span class="amono adim" style="font-size:calc(9.5px*var(--fs))"><span id="instSpeed">8.4 MB/s</span> · ETA <span id="instEta">00:41</span></span></div>
+  <div class="pbar"><i id="instBar" style="width:0%"></i></div></div>
+  <div class="logbox" id="instLog"></div>
+  <div style="flex:1"></div>
+  <div class="arow">
+    <button type="button" class="abtn gho sm grow" data-act="inst-cancel" id="instCancel">Cancelar</button>
+    <button type="button" class="abtn pri sm grow" data-goto="s05" id="instCta" hidden>Abrir terminal ${ic('ur',14)}</button>
+  </div>
+</div>`+gbar},
+{id:'s05',num:'05',route:'/terminal',title:'Terminal en sesión',desc:'La pantalla estrella: neofetch, historial, teclas extra y tabs de sesión. Interactiva de verdad.',chips:['ListView.builder','Text.rich · spans ANSI','SelectionArea','CustomPainter scanlines','NavigationBar'],dart:DART.d05,html:
+statusBar+`<div class="ttabs"><button type="button" class="ttab on" data-act="ttab" data-tab="bk"><i></i>bk — ~</button><button type="button" class="ttab" data-act="ttab" data-tab="htop"><i></i>htop</button><button type="button" class="ttab" data-act="ttab-new" aria-label="Nueva sesión">${ic('plus',12)}</button></div>
+<div class="tstrip"><span class="achip ok" id="mot05">proot · sin root</span><span class="achip">aarch64</span><span class="achip acc">0.4 ms</span><span class="achip">60 fps</span><span class="achip warn" id="modChip" hidden>CTRL</span></div>
+<div class="tbodywrap"><div class="tbody" id="termBody" tabindex="0" aria-label="Terminal interactiva: usa las teclas extra de abajo"></div><div class="scanfx"></div></div>
+<div class="keys" id="keysRow">
+  <button type="button" class="kbtn" data-act="k-esc">ESC</button><button type="button" class="kbtn" data-act="k-tab">⇥</button>
+  <button type="button" class="kbtn" data-act="k-ctrl" id="kCtrl">CTRL</button><button type="button" class="kbtn" data-act="k-alt" id="kAlt">ALT</button>
+  <button type="button" class="kbtn" data-act="k-enter">⏎</button>
+  <button type="button" class="kbtn" data-act="k-left">←</button><button type="button" class="kbtn" data-act="k-up">↑</button><button type="button" class="kbtn" data-act="k-down">↓</button><button type="button" class="kbtn" data-act="k-right">→</button>
+  <button type="button" class="kbtn" data-act="paste" title="Pegar">⧉</button><button type="button" class="kbtn" data-act="keys-hide" title="Ocultar teclas">${ic('kb',13)}</button>
+</div>
+<div class="keys" id="keysMini" hidden><button type="button" class="kbtn" data-act="keys-show" style="flex:1">${ic('kb',13)} &nbsp;mostrar teclas extra</button></div>
+`+tabbar(0)},
+{id:'s06',num:'06',route:'/apariencia',title:'Apariencia y temas',desc:'Controles reales: lo que muevas aquí repinta las 8 pantallas y el theme.dart exportable.',chips:['GridView temas','Slider ×3','SegmentedButton cursor','SwitchListTile','Wrap paleta'],dart:DART.d06,html:
+statusBar+`<div class="appbody">
+  <div><div class="akick">// TEMAS</div><div class="atitle">Apariencia</div></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:calc(9px*var(--sp))">
+    ${['fosforo','ambar','plasma','hielo'].map(k=>{const t=THEMES[k];return '<button type="button" class="acard tcard" data-theme="'+k+'" style="text-align:left;cursor:pointer;padding:calc(10px*var(--sp))"><div style="background:'+t.tb+';border:1px solid var(--line);border-radius:calc(var(--r)*.45);padding:7px 9px;margin-bottom:8px" class="amono"><div style="font-size:calc(8.5px*var(--fs));color:'+t.a+'">❯ neofetch</div><div style="font-size:calc(8.5px*var(--fs));color:'+t.b+'">OS BrowKnow</div><div style="font-size:calc(8.5px*var(--fs))" class="adim">60 fps ✔</div></div><div class="arow" style="justify-content:space-between"><b class="amono" style="font-size:calc(11px*var(--fs))">'+t.n+'</b><i class="tdotmark" style="width:12px;height:12px;border-radius:50%;border:2px solid var(--line2)"></i></div></button>';}).join('')}
+  </div>
+  <div class="acard" style="display:flex;flex-direction:column;gap:calc(13px*var(--sp))">
+    <div><div class="arow" style="justify-content:space-between;margin-bottom:7px"><span class="alabel">TAMAÑO DE FUENTE</span><span class="amono aacc" style="font-size:calc(11px*var(--fs))" data-val="fontpx">13.0 px</span></div><input type="range" data-key="fontpx" min="12" max="17" step="0.5" value="13" style="width:100%" aria-label="Tamaño de fuente"></div>
+    <div><div class="arow" style="justify-content:space-between;margin-bottom:7px"><span class="alabel">INTERLINEADO</span><span class="amono aacc" style="font-size:calc(11px*var(--fs))" data-val="lh">×1.40</span></div><input type="range" data-key="lh" min="1.2" max="1.6" step="0.05" value="1.4" style="width:100%" aria-label="Interlineado"></div>
+    <div><div class="arow" style="justify-content:space-between;margin-bottom:7px"><span class="alabel">OPACIDAD DEL FONDO</span><span class="amono aacc" style="font-size:calc(11px*var(--fs))" data-val="op">94%</span></div><input type="range" data-key="op" min="0.6" max="1" step="0.02" value="0.94" style="width:100%" aria-label="Opacidad del fondo"></div>
+  </div>
+  <div><div class="alabel" style="margin-bottom:7px">CURSOR</div>
+    <div class="seg" style="width:100%"><button type="button" data-cursor="block" style="flex:1">▮ bloque</button><button type="button" data-cursor="bar" style="flex:1">▏barra</button><button type="button" data-cursor="line" style="flex:1">▁ línea</button></div></div>
+  <div class="acard" style="display:flex;flex-direction:column;gap:calc(10px*var(--sp))">
+    <div class="arow" style="justify-content:space-between"><span class="atxt">Scanlines CRT</span><label class="sw2"><input type="checkbox" data-key="scan" checked aria-label="Scanlines"><span class="tr"></span><span class="th"></span></label></div>
+    <div class="arow" style="justify-content:space-between"><span class="atxt">Ligaduras de fuente</span><label class="sw2"><input type="checkbox" checked data-local aria-label="Ligaduras"><span class="tr"></span><span class="th"></span></label></div>
+    <div class="arow" style="justify-content:space-between"><span class="atxt">Vibración al teclear</span><label class="sw2"><input type="checkbox" data-local aria-label="Háptica"><span class="tr"></span><span class="th"></span></label></div>
+  </div>
+  <div><div class="alabel" style="margin-bottom:7px">PALETA ACTIVA · TOCA PARA COPIAR</div>
+    <div class="arow" style="gap:6px;flex-wrap:wrap" id="palRow06"></div></div>
+  <button type="button" class="abtn gho" data-act="theme-reset">Restablecer apariencia</button>
+</div>`+tabbar(2)},
+{id:'s07',num:'07',route:'/distros',title:'Distros y sesiones',desc:'Cards vivas: run/stop, snapshot y borrado con deshacer. El badge del motor sigue tu elección.',chips:['ListView cards','SnackBar + undo','Stack storage bar','Badges semánticos'],dart:DART.d07,html:
+statusBar+`<div class="appbody">
+  <div><div class="akick">// DISTROS</div><div class="atitle">Tus sistemas</div></div>
+  <div class="acard"><div class="arow" style="justify-content:space-between;margin-bottom:8px"><span class="alabel">ALMACENAMIENTO</span><span class="amono" style="font-size:calc(10.5px*var(--fs))"><b class="aacc">1.2 GB</b><span class="adim"> / 8 GB</span></span></div>
+    <div style="display:flex;height:9px;border-radius:99px;overflow:hidden;border:1px solid var(--line)"><i style="width:15%;background:linear-gradient(90deg,var(--acc),var(--acc2));box-shadow:0 0 10px var(--acc-55)"></i><i style="width:7%;background:var(--mag)"></i><i style="flex:1;background:var(--elev)"></i></div>
+    <div class="arow" style="gap:12px;margin-top:8px;font-size:calc(9px*var(--fs))" ><span class="amono adim"><i style="display:inline-block;width:7px;height:7px;border-radius:2px;background:var(--acc);margin-right:4px"></i>rootfs</span><span class="amono adim"><i style="display:inline-block;width:7px;height:7px;border-radius:2px;background:var(--mag);margin-right:4px"></i>snapshots</span><span class="amono adim"><i style="display:inline-block;width:7px;height:7px;border-radius:2px;background:var(--elev);border:1px solid var(--line2);margin-right:4px"></i>libre</span></div></div>
+  <div id="distroList" style="display:flex;flex-direction:column;gap:calc(11px*var(--sp))"></div>
+  <button type="button" class="abtn gho" data-goto="s03" style="border-style:dashed">${ic('plus',15)} Instalar nueva distro</button>
+  <div style="flex:1"></div>
+  <div class="asub amono" style="font-size:calc(9.5px*var(--fs));text-align:center">Las distros comparten el núcleo Rust · aíslan su rootfs</div>
+</div>`+tabbar(1)},
+{id:'s08',num:'08',route:'/ajustes',title:'Ajustes del núcleo',desc:'Salud del binario Rust, rendimiento, energía y zona de peligro con doble confirmación.',chips:['ListView secciones','CustomPainter sparkline','AlertDialog','SegmentedButton sync'],dart:DART.d08,html:
+statusBar+`<div class="appbody">
+  <div><div class="akick">// SISTEMA</div><div class="atitle">Ajustes</div></div>
+  <div class="acard">
+    <div class="arow"><span class="ibtn on">${ic('cpu',18)}</span><div class="grow"><b class="amono atxt">bk-core 0.9.2</b><div class="alabel" style="margin-top:2px">MOTOR RUST · FFI ACTIVO</div></div><span class="achip rust">RUST</span></div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:12px">
+      ${[['0.4ms','LATENCIA'],['60','FPS'],['4','HILOS'],['✓','FFI']].map(x=>'<div style="background:var(--sur);border:1px solid var(--line);border-radius:calc(var(--r)*.5);padding:8px 4px;text-align:center"><b class="amono glow" style="font-size:calc(13px*var(--fs))">'+x[0]+'</b><div class="alabel" style="font-size:calc(7.5px*var(--fs));margin-top:3px">'+x[1]+'</div></div>').join('')}
+    </div>
+    <div class="arow" style="gap:3px;align-items:flex-end;height:30px;margin-top:12px" aria-hidden="true">
+      ${[35,55,40,70,52,80,62,90,58,75,66,84,72,95,60,78].map(h=>'<i style="flex:1;height:'+h+'%;border-radius:2px;background:linear-gradient(180deg,var(--acc),var(--acc2));opacity:.85"></i>').join('')}
+    </div>
+    <div class="alabel" style="margin-top:6px">LATENCIA PTY · ÚLTIMOS 16 FRAMES</div>
+  </div>
+  <div class="acard" style="display:flex;flex-direction:column;gap:calc(10px*var(--sp))">
+    <div class="arow" style="justify-content:space-between"><div><b class="atxt">Wake-lock</b><div class="asub" style="font-size:calc(10.5px*var(--fs))">Mantén la sesión despierta</div></div><label class="sw2"><input type="checkbox" checked data-local aria-label="Wake-lock"><span class="tr"></span><span class="th"></span></label></div>
+    <div class="arow" style="justify-content:space-between"><div><b class="atxt">Ahorro de batería</b><div class="asub" style="font-size:calc(10.5px*var(--fs))">Limita el render a 30 fps en 2.º plano</div></div><label class="sw2"><input type="checkbox" data-local aria-label="Ahorro de batería"><span class="tr"></span><span class="th"></span></label></div>
+    <div class="arow" style="justify-content:space-between"><div><b class="atxt">Iniciar al arrancar</b><div class="asub" style="font-size:calc(10.5px*var(--fs))">Servicio bk-core en segundo plano</div></div><label class="sw2"><input type="checkbox" data-local aria-label="Autoinicio"><span class="tr"></span><span class="th"></span></label></div>
+  </div>
+  <div><div class="alabel" style="margin-bottom:7px">MOTOR DE EJECUCIÓN · SYNC CON PASO 1</div>
+    <div class="seg" style="width:100%"><button type="button" data-backend="proot" style="flex:1">proot · sin root</button><button type="button" data-backend="chroot" style="flex:1">chroot · root</button></div></div>
+  <div class="acard dngr"><div class="arow" style="margin-bottom:10px"><span class="aerr">${ic('trash',16)}</span><b class="atxt aerr">Zona de peligro</b></div>
+    <button type="button" class="abtn dgr" data-act="danger" id="dangerBtn">Eliminar rootfs de BrowKnow</button>
+    <div class="asub" style="font-size:calc(10px*var(--fs));margin-top:8px">Borra 1.2 GB, sesiones y snapshots. Doble confirmación.</div></div>
+  <div class="asub amono" style="font-size:calc(9px*var(--fs));text-align:center">UI Flutter 3.27 · bridge fRB 2.7 · Dart 3.6</div>
+</div>`+tabbar(3)}
+];
+
+/* ================= MONTAJE ================= */
+function mockHTML(s){return '<div class="pwrap"><div class="phone"><div class="scr">'+s.html+'</div></div></div>'+
+'<div class="meta"><div class="mrow"><span class="mnum">'+s.num+'</span><span class="route">'+s.route+'</span></div><h3>'+s.title+'</h3><p>'+s.desc+'</p>'+
+'<div class="wchips">'+s.chips.map(c=>'<span class="wchip">'+esc(c)+'</span>').join('')+'</div>'+
+'<details class="dart"><summary>'+ic('chev',13)+' ÁRBOL FLUTTER · '+s.id+'.dart</summary><div class="codewrap"><button class="btn sm copybtn" data-copy="#'+s.id+'pre">⧉ copiar</button><pre class="code" id="'+s.id+'pre">'+hl(s.dart)+'</pre></div></details></div>';}
+function mount(el,s){const a=document.createElement('article');a.className='mock rv';a.id=s.id;a.innerHTML=mockHTML(s);el.appendChild(a);}
+SCREENS.slice(0,4).forEach(s=>mount($('#gridFlujo'),s));
+mount($('#spotTerm'),SCREENS[4]);
+mount($('#spotTheme'),SCREENS[5]);
+SCREENS.slice(6).forEach(s=>mount($('#gridGestion'),s));
+
+/* paleta del sistema */
+const PAL=[['Fósforo','#3BFF8B','Primario'],['Cian voltio','#38E1FF','Info · sec.'],['Magenta','#FF4FA3','Acento pop'],['Ámbar CRT','#FFB020','Warning · root'],['Rojo señal','#FF5C5C','Peligro'],['Verde OK','#34D97B','Éxito'],['Tinta','#0A0F0D','Fondo'],['Superficie','#151E1A','Cards'],['Borde','#31423A','Trazos'],['Texto','#E9F5EE','Lectura']];
+$('#palGrid').innerHTML=PAL.map(p=>'<button type="button" class="sw" data-hex="'+p[1]+'" title="Copiar '+p[1]+'"><span class="cb" style="background:'+p[1]+'"></span><span class="sb"><b>'+p[0]+'</b><code>'+p[1]+' · '+p[2]+'</code></span></button>').join('');
+/* ticker */
+const TKI=['aarch64','armv7','x86_64','proot · rootless','chroot · nativo','bk-core 0.9.2','flutter_rust_bridge 2.x','60 fps','rejilla 8 pt','4 temas CRT','SHA-256','Wayland-ready'];
+$('#tk').innerHTML=(TKI.concat(TKI)).map(t=>'<span><i>✦</i> '+t+'</span>').join('');
+/* pubspec */
+const PUBSPEC=`name: browknow_ui
+description: UI Flutter de la terminal BrowKnow (core en Rust)
+environment:
+  sdk: ^3.6.0
+dependencies:
+  flutter:
+    sdk: flutter
+  google_fonts: ^6.2.1        # Space Grotesk + JetBrains Mono
+  go_router: ^14.6.0          # rutas de las 8 pantallas
+  flutter_riverpod: ^2.6.1    # tokens, motor, distros
+  flutter_rust_bridge: ^2.7.0 # PTY y ANSI desde bk-core
+  shared_preferences: ^2.3.3  # persistencia del tema
+flutter:
+  uses-material-design: true`;
+$('#pubspecPre').innerHTML=hl(PUBSPEC);
+
+/* ================= EXPORT EN VIVO ================= */
+function buildDart(){const t=THEMES[S.theme],a=S.accent||t.a;
+return `// bk_theme.dart — generado por la cabina BrowKnow
+// Tema: ${t.n}${S.accent?' · acento propio':''} · motor: ${S.backend}
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+
+abstract final class Bk {
+  static const acento   = Color(${ff(a)});
+  static const acento2  = Color(${ff(t.b)});
+  static const tinta    = Color(0xFF0A0F0D);
+  static const surface  = Color(0xFF151E1A);
+  static const elevated = Color(0xFF1B2620);
+  static const borde    = Color(0xFF31423A);
+  static const texto    = Color(0xFFE9F5EE);
+  static const mut      = Color(0xFF93A89C);
+  static const ok       = Color(0xFF34D97B);
+  static const warn     = Color(0xFFFFB020);
+  static const err      = Color(0xFFFF5C5C);
+  static const info     = Color(0xFF38E1FF);
+  static const mag      = Color(0xFFFF4FA3);
+  static const termBg   = Color(${ff(t.tb)});
+  static const glow35   = Color(${ff(a)}).withOpacity(.35);
+  static const glow55   = Color(${ff(a)}).withOpacity(.55);
+  static const radio    = ${S.radius.toFixed(1)};
+  static const fs       = ${S.font.toFixed(2)};   // escala tipografica
+  static const glow     = ${S.glow.toFixed(2)};   // intensidad CRT
+  static const lh       = ${S.lh.toFixed(2)};   // interlineado terminal
+  static const op       = ${S.op.toFixed(2)};   // opacidad del fondo
+  static const cursor   = '${S.cursor}';
+  static const scan     = ${S.scan};
+  static const motor    = '${S.backend}';  // proot | chroot
+  static const prompt   = r'dev@browknow:~$';
+}
+
+ThemeData buildBkTheme() {
+  final base = ThemeData.dark(useMaterial3: true);
+  final sg = GoogleFonts.spaceGroteskTextTheme(base.textTheme);
+  return base.copyWith(
+    colorScheme: const ColorScheme.dark(
+      primary: Bk.acento, secondary: Bk.acento2, error: Bk.err,
+      surface: Bk.surface, onPrimary: Color(${ff(t.ink)}), onSurface: Bk.texto),
+    scaffoldBackgroundColor: Bk.tinta,
+    textTheme: sg.apply(bodyColor: Bk.texto, displayColor: Bk.texto),
+    cardTheme: CardTheme(
+      color: Bk.surface, elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(Bk.radio),
+        side: const BorderSide(color: Bk.borde, width: 1))),
+    sliderTheme: const SliderThemeData(
+      activeTrackColor: Bk.acento, inactiveTrackColor: Bk.elevated,
+      thumbColor: Bk.acento, trackHeight: 4),
+    navigationBarTheme: NavigationBarThemeData(
+      backgroundColor: Bk.surface, indicatorColor: Bk.glow35,
+      labelTextStyle: WidgetStatePropertyAll(
+        GoogleFonts.jetBrainsMono(fontSize: 9, letterSpacing: 1.2))),
+    chipTheme: base.chipTheme.copyWith(
+      side: const BorderSide(color: Bk.borde),
+      labelStyle: GoogleFonts.jetBrainsMono(fontSize: 10)),
+    progressIndicatorTheme: const ProgressIndicatorThemeData(
+      color: Bk.acento, linearTrackColor: Bk.elevated),
+    snackBarTheme: SnackBarThemeData(
+      backgroundColor: Bk.elevated,
+      contentTextStyle: GoogleFonts.jetBrainsMono(color: Bk.texto)),
+  );
+}
+
+TextStyle bkMono({double size = 12.5, Color color = Bk.texto}) =>
+  GoogleFonts.jetBrainsMono(fontSize: size * Bk.fs, height: Bk.lh, color: color,
+    shadows: [Shadow(color: Bk.glow55, blurRadius: 10 * Bk.glow)]);
+`;}
+function buildLive(){const t=THEMES[S.theme],a=S.accent||t.a;
+return `// estado actual · sincronizado
+Bk.acento  = Color(${ff(a)});
+Bk.acento2 = Color(${ff(t.b)});
+Bk.radio   = ${S.radius.toFixed(1)};
+Bk.fs      = ${S.font.toFixed(2)};
+Bk.glow    = ${S.glow.toFixed(2)};
+Bk.lh      = ${S.lh.toFixed(2)};
+Bk.op      = ${S.op.toFixed(2)};
+Bk.cursor  = '${S.cursor}';
+Bk.scan    = ${S.scan};
+Bk.motor   = '${S.backend}';
+// densidad espaciado ×${S.dens}`;}
+function tokensJSON(){const t=THEMES[S.theme],a=S.accent||t.a;return JSON.stringify({
+ meta:{name:'BrowKnow',style:'Fosforo CRT',theme:t.n,version:'1.0',generated:'2026-12-17',target:'Flutter/Dart · mobile-first 360x760dp'},
+ colors:{primary:a,secondary:t.b,background:'#0A0F0D',surface:'#151E1A',elevated:'#1B2620',border:'#31423A',text:'#E9F5EE',muted:'#93A89C',success:'#34D97B',warning:'#FFB020',danger:'#FF5C5C',info:'#38E1FF',magenta:'#FF4FA3',terminalBg:t.tb,inkOnAccent:t.ink},
+ radii:{card:S.radius,button:+(S.radius*.7).toFixed(1),chip:99},
+ typography:{ui:'Space Grotesk',mono:'JetBrains Mono',scale:S.font,display:28,title:20,body:13.5,monoSize:12.5,caption:10.5},
+ spacing:{grid:8,density:S.dens},
+ terminal:{glow:S.glow,lineHeight:S.lh,opacity:S.op,cursor:S.cursor,scanlines:S.scan},
+ engine:{backend:S.backend,core:'bk-core 0.9.2',bridge:'flutter_rust_bridge 2.x'}
+},null,2);}
+let expPend=false;
+function regenExport(){if(expPend)return;expPend=true;requestAnimationFrame(()=>{expPend=false;const d=$('#dartOut'),l=$('#liveTokens');if(d)d.innerHTML=hl(buildDart());if(l)l.innerHTML=hl(buildLive());});}
+
+/* ================= APLICAR ESTADO ================= */
+function paintRange(r){const p=(r.value-r.min)/(r.max-r.min)*100;r.style.setProperty('--p',p+'%');}
+function applyState(){
+ const t=THEMES[S.theme],a=S.accent||t.a,R=document.documentElement.style;
+ R.setProperty('--acc',a);R.setProperty('--acc2',t.b);R.setProperty('--term-bg',t.tb);
+ R.setProperty('--acc-ink',S.accent?'#0B0F0D':t.ink);
+ R.setProperty('--acc-08',hexA(a,.08));R.setProperty('--acc-14',hexA(a,.14));R.setProperty('--acc-35',hexA(a,.35));R.setProperty('--acc-55',hexA(a,.55));
+ R.setProperty('--r',S.radius+'px');R.setProperty('--fs',S.font);R.setProperty('--sp',S.dens);
+ R.setProperty('--glow',S.glow);R.setProperty('--lh',S.lh);R.setProperty('--term-op',S.op);
+ document.body.dataset.cursor=S.cursor;
+ ['scan','grid','notes','frame'].forEach(k=>document.body.classList.toggle(k,!!S[k]));
+ $$('[data-key]').forEach(el=>{const k=el.dataset.key;
+  if(el.type==='checkbox')el.checked=!!S[k];
+  else if(el.type==='range'){el.value=(k==='fontpx')?(13*S.font).toFixed(1):S[k];paintRange(el);}
+  else if(el.type==='color')el.value=S.accent||t.a;
+  else el.value=S[k];});
+ const F={radius:S.radius.toFixed(0)+' px',font:'×'+S.font.toFixed(2),glow:Math.round(S.glow*100)+'%',lh:'×'+S.lh.toFixed(2),op:Math.round(S.op*100)+'%',fontpx:(13*S.font).toFixed(1)+' px'};
+ $$('[data-val]').forEach(v=>{v.textContent=F[v.dataset.val]||'';});
+ $$('[data-theme]').forEach(b=>{const on=b.dataset.theme===S.theme;b.classList.toggle('on',on);
+  const m=b.querySelector('.tdotmark');if(m){m.style.borderColor=on?a:'var(--line2)';m.style.background=on?a:'transparent';m.style.boxShadow=on?'0 0 8px '+hexA(a,.55):'none';}});
+ $$('[data-dens]').forEach(b=>b.classList.toggle('on',+b.dataset.dens===S.dens));
+ $$('[data-cursor]').forEach(b=>b.classList.toggle('on',b.dataset.cursor===S.cursor));
+ $$('[data-backend]').forEach(b=>{const on=b.dataset.backend===S.backend;b.classList.toggle('on',on);
+  if(b.classList.contains('bcard')){b.classList.toggle('sel',on);const c=b.querySelector('.bcheck');if(c){c.style.borderColor=on?'var(--acc)':'var(--line2)';c.style.color=on?'var(--acc-ink)':'var(--dim)';c.style.background=on?'var(--acc)':'var(--sur)';}}});
+ const isP=S.backend==='proot';
+ const c3=$('#cta03txt');if(c3)c3.textContent='Continuar con '+S.backend;
+ const w3=$('#warn03');if(w3)w3.hidden=isP;
+ [['#mot04'],['#mot05'],['#motNote']].forEach(x=>{const el=$(x[0]);if(el){el.textContent=isP?'proot · sin root':'chroot · root';if(el.id){el.className='achip '+(isP?'ok':'warn');}}});
+ const pr=$('#palRow06');if(pr)pr.innerHTML=[a,t.b,'#FF4FA3','#FFB020','#FF5C5C','#34D97B','#38E1FF','#E9F5EE'].map(c=>'<button type="button" data-hex="'+c+'" title="Copiar '+c+'" style="width:30px;height:22px;border-radius:7px;background:'+c+';border:1px solid var(--line2)"></button>').join('');
+ renderDistros();regenExport();sizePhones();save();
+}
+
+/* ================= DISTROS ================= */
+function distroCard(id,name,ver,size,ram,engine,run,fixed){
+ const eng=fixed||engine, isP=eng==='proot';
+ return '<div class="acard'+(run?' sel':'')+'"><div class="arow">'+logoBK(40)+
+ '<div class="grow"><b class="atxt">'+name+'</b><div class="arow" style="gap:5px;margin-top:4px;flex-wrap:wrap"><span class="achip">'+ver+'</span><span class="achip '+(isP?'ok':'warn')+'">'+eng+'</span><span class="achip">'+size+'</span></div></div>'+
+ (run?'<span class="achip ok"><span class="pulse-dot"></span>RUNNING</span>':'<span class="achip">STOPPED</span>')+'</div>'+
+ '<div class="amono adim" style="font-size:calc(9.5px*var(--fs));margin:9px 0 10px">'+(run?'uptime 12 min · '+ram+' RAM · sesión bk activa':'última sesión hace 2 h · '+size+' en disco')+'</div>'+
+ '<div class="arow" style="gap:7px">'+
+ '<button type="button" class="ibtn '+(run?'run':'')+'" data-act="d-run" data-id="'+id+'" title="'+(run?'Detener':'Iniciar')+'">'+ic(run?'stop':'play',15)+'</button>'+
+ '<button type="button" class="ibtn" data-goto="s05" title="Abrir consola">'+ic('term',15)+'</button>'+
+ '<button type="button" class="ibtn" data-act="d-snap" data-id="'+id+'" title="Snapshot">'+ic('layer',15)+'</button>'+
+ '<span class="grow"></span>'+
+ '<button type="button" class="ibtn dgr" data-act="d-del" data-id="'+id+'" title="Eliminar">'+ic('trash',15)+'</button>'+
+ '</div></div>';}
+function renderDistros(){const el=$('#distroList');if(!el)return;let h='';
+ if(!D.bk.hidden)h+=distroCard('bk','BrowKnow Linux','24.12 · aarch64','1.2 GB','214 MB',S.backend,D.bk.run,null);
+ if(!D.deb.hidden)h+=distroCard('deb','Debian 12 minimal','bookworm · arm64','486 MB','96 MB','chroot',D.deb.run,'chroot');
+ if(!h)h='<div class="acard" style="text-align:center;border-style:dashed"><div class="asub">Sin distros instaladas.<br>Instala una para empezar.</div></div>';
+ el.innerHTML=h;}
+
+/* ================= TERMINAL VIVA ================= */
+const term={lines:[],input:'',mode:'auto',manualUntil:0,si:0,ti:0,phase:'type',nextAt:0,q:[],hist:[],hi:-1,ctrl:false,alt:false,tab:'bk',stick:true};
+const SCRIPT=['neofetch','uname -sr','bk install htop','ls','clear'];
+const CMDS=['neofetch','uname -sr','bk install htop','ls','pwd','clear','help'];
+const promptHTML=()=>'<span class="pu">dev</span><span class="pd">@</span><span class="ph">browknow</span><span class="pd">:</span><span class="pp">~</span><span class="pd">$</span> ';
+function NEO(){const isP=S.backend==='proot';
+ const logo='██████╗ ██╗  ██╗\n██╔══██╗██║ ██╔╝\n██████╔╝█████╔╝\n██╔══██╗██╔═██╗\n██████╔╝██║  ██╗\n╚═════╝ ╚═╝  ╚═╝';
+ const rows=[['dev@browknow',''],['────────────',''],['OS','BrowKnow Linux 24.12 aarch64'],['Kernel','6.6.30-browknow'],['Motor',S.backend+(isP?' · rootless':' · nativo')],['Shell','bksh 0.9.2'],['RAM','214M / 3.8G'],['Disco','1.2G / 8G'],['Uptime','12 min']];
+ return '<div class="neo"><pre>'+logo+'</pre><div class="nfo">'+rows.map(r=>r[1]===''?'<div class="'+(r[0].startsWith('─')?'nc':'na')+'">'+r[0]+'</div>':'<div><span class="na">'+r[0]+'</span><span class="nc">: </span><span class="nb">'+r[1]+'</span></div>').join('')+'</div></div>';}
+const PALROW='<div class="palrow">'+['var(--acc)','var(--acc2)','var(--mag)','var(--warn)','var(--err)','var(--ok)','var(--info)','var(--txt)'].map(c=>'<i style="background:'+c+'"></i>').join('')+'</div>';
+function HTOP(){const bar=(p,c)=>{const n=Math.round(p/5);return '['+'<span style="color:'+c+'">'+'|'.repeat(n)+'</span>'+'<span class="nc">'+'.'.repeat(20-n)+'</span> '+p+'%]';};
+ let h='<div class="tl"><span class="na">CPU</span> '+bar(23,'var(--acc)')+'   <span class="na">MEM</span> '+bar(14,'var(--info)')+'</div><div class="tl"><span class="nc">  Tareas: 21 · 1 en ejecución · carga 0.42 0.38 0.35</span></div><div class="tl"> </div><div class="tl"><span class="na">  PID USER     S  CPU%  MEM%  CMD</span></div>';
+ [[1,'root','S','0.0','0.1','init'],[214,'dev','S','0.4','1.2','bksh'],[215,'dev','R','12.6','2.1','bk-core --pty'],[216,'dev','S','0.2','0.8','proot -r rootfs'],[301,'dev','S','3.1','4.6','flutter-ui'],[302,'dev','S','0.0','0.3','sshd'],[303,'dev','S','0.1','0.5','cron'],[410,'dev','R','2.3','1.1','htop']].forEach(r=>{h+='<div class="tl"><span class="nb">'+String(r[0]).padStart(5)+' '+r[1].padEnd(8)+'</span><span class="'+(r[2]==='R'?'aok':'nc')+'">'+r[2]+'</span><span class="nb">'+('  '+r[3]).padStart(6)+('  '+r[4]).padStart(6)+'</span>  <span class="na">'+r[5]+'</span></div>';});
+ return h;}
+function outFor(cmd){const c=cmd.trim();
+ if(c==='neofetch')return[NEO(),PALROW,''];
+ if(c==='uname -sr'||c==='uname')return['<span class="nb">Linux 6.6.30-browknow aarch64</span>',''];
+ if(c==='ls')return['<span class="na">Documentos</span>  <span class="na">proyectos</span>  <span class="na">scripts</span>  <span class="nb">notas.md</span>  <span class="amag">rootfs.img</span>',''];
+ if(c==='pwd')return['<span class="nb">/home/dev</span>',''];
+ if(c==='help')return['<span class="na">bksh</span> <span class="nc">— shell de BrowKnow · motor '+S.backend+'</span>','<span class="nb">órdenes: neofetch · uname · ls · pwd · bk install · clear</span>',''];
+ if(c.startsWith('bk install')){const p=c.split(' ')[2]||'htop';
+  return['<span class="nc">resolviendo dependencias…</span> <span class="aok">ok</span>','<span class="nc">descargando '+esc(p)+' …</span> <span class="na">100%</span>','<span class="aok">✔ '+esc(p)+' instalado en 1.2 s</span>',''];}
+ if(c==='')return[];
+ return['<span class="aerr">bksh: '+esc(c)+': orden no encontrada</span>',''];}
+function renderTerm(){const b=$('#termBody');if(!b)return;
+ if(term.tab==='htop'){b.innerHTML=HTOP();return;}
+ let h=term.lines.map(l=>'<div class="tl">'+l+'</div>').join('');
+ h+='<div class="tl">'+promptHTML()+esc(term.input)+'<span class="cursor"></span></div>';
+ b.innerHTML=h;if(term.stick)b.scrollTop=b.scrollHeight;}
+function exec(cmd){term.lines.push(promptHTML()+esc(cmd));
+ if(cmd.trim()){term.hist.push(cmd);if(term.hist.length>8)term.hist.shift();term.hi=term.hist.length;}
+ if(cmd.trim()==='clear'){term.lines=[];term.input='';renderTerm();return;}
+ const out=outFor(cmd),now=performance.now();
+ out.forEach((l,i)=>term.q.push({h:l,at:now+120+i*130}));
+ term.input='';renderTerm();}
+function setManual(){term.mode='manual';term.manualUntil=Date.now()+9000;renderTerm();}
+function tickTerm(now){if(term.tab==='htop')return;
+ while(term.q.length&&term.q[0].at<=now){term.lines.push(term.q.shift().h);if(term.lines.length>160)term.lines.splice(0,term.lines.length-160);}
+ if(reduced||!S.live){renderTerm();return;}
+ if(term.mode==='manual'){if(Date.now()>term.manualUntil){term.mode='auto';term.phase='type';term.ti=0;term.input='';term.nextAt=now+400;}renderTerm();return;}
+ const cmd=SCRIPT[term.si];
+ if(term.phase==='type'&&now>=term.nextAt){term.ti=Math.min(cmd.length,term.ti+2);term.input=cmd.slice(0,term.ti);term.nextAt=now+75;
+  if(term.ti>=cmd.length){term.phase='run';term.nextAt=now+420;}}
+ else if(term.phase==='run'&&now>=term.nextAt&&!term.q.length){exec(cmd);term.phase='gap';term.nextAt=now+(cmd==='clear'?500:1600);}
+ else if(term.phase==='gap'&&now>=term.nextAt&&!term.q.length){term.si=(term.si+1)%SCRIPT.length;term.ti=0;term.phase='type';term.nextAt=now+300;}
+ renderTerm();}
+function termKey(act){const K=$('#kCtrl'),A=$('#kAlt'),M=$('#modChip');
+ const syncMod=()=>{if(K)K.classList.toggle('on',term.ctrl);if(A)A.classList.toggle('on',term.alt);
+  if(M){const m=(term.ctrl?'CTRL':'')+(term.alt?(term.ctrl?'+':'')+'ALT':'');M.hidden=!m;M.textContent=m;}};
+ if(term.tab==='htop'&&act.startsWith('k-')){term.tab='bk';$$('.ttab').forEach(t=>t.classList.toggle('on',t.dataset.tab==='bk'));}
+ switch(act){
+  case 'k-esc':term.input='';setManual();break;
+  case 'k-tab':{if(term.input){const m=CMDS.find(c=>c.startsWith(term.input)&&c!==term.input);if(m)term.input=m;}else term.input='neofetch';setManual();break;}
+  case 'k-ctrl':term.ctrl=!term.ctrl;syncMod();setManual();break;
+  case 'k-alt':term.alt=!term.alt;syncMod();setManual();break;
+  case 'k-enter':if(term.ctrl){term.lines.push(promptHTML()+esc(term.input)+'^C');term.input='';term.ctrl=false;syncMod();setManual();}else{exec(term.input);setManual();}break;
+  case 'k-up':if(term.hist.length){term.hi=clamp(term.hi-1,0,term.hist.length-1);term.input=term.hist[term.hi];setManual();}break;
+  case 'k-down':if(term.hist.length){term.hi=clamp(term.hi+1,0,term.hist.length);term.input=term.hi>=term.hist.length?'':term.hist[term.hi];setManual();}break;
+  case 'k-left':case 'k-right':setManual();break;
+  case 'paste':term.input='neofetch';setManual();toast('Pegado del portapapeles: neofetch');break;
+  case 'keys-hide':$('#keysRow').hidden=true;$('#keysMini').hidden=false;break;
+  case 'keys-show':$('#keysRow').hidden=false;$('#keysMini').hidden=true;break;
+ }
+ renderTerm();}
+/* precarga estática si reduce-motion */
+if(reduced){term.lines=[promptHTML()+'neofetch',NEO(),PALROW,'',promptHTML()+'uname -sr','<span class="nb">Linux 6.6.30-browknow aarch64</span>',''];}
+
+/* ================= INSTALACIÓN VIVA ================= */
+const inst={p:0,paused:false,doneAt:0,logs:[],lastMark:-1,lastSec:0,mirror:'mirror.browknow.dev'};
+const IREF={};
+function cacheInst(){IREF.pct=$('#instPct');IREF.bar=$('#instBar');IREF.log=$('#instLog');IREF.eta=$('#instEta');IREF.spd=$('#instSpeed');IREF.cta=$('#instCta');IREF.steps=$$('#instSteps .step');}
+function ilog(h){const t=(inst.p*0.41).toFixed(0).padStart(2,'0');inst.logs.push('<span class="lt">[00:'+t+']</span> '+h);if(inst.logs.length>40)inst.logs.shift();
+ if(IREF.log){IREF.log.innerHTML=inst.logs.join('<br>');IREF.log.scrollTop=IREF.log.scrollHeight;}}
+function resetInst(){inst.p=0;inst.paused=false;inst.doneAt=0;inst.logs=[];inst.lastMark=-1;
+ if(IREF.cta)IREF.cta.hidden=true;const c=$('#instCancel');if(c)c.textContent='Cancelar';
+ ilog('GET <span class="lok">'+inst.mirror+'</span>/rootfs-24.12-aarch64.tar.xz');}
+function tickInst(now){if(!IREF.pct)return;
+ if(inst.doneAt){if(now>inst.doneAt){resetInst();}else return;}
+ if(inst.paused)return;
+ inst.p=Math.min(100,inst.p+0.30+Math.random()*0.12);
+ const p=inst.p,ph=p<55?0:p<62?1:p<90?2:3;
+ IREF.pct.textContent=Math.floor(p)+'%';IREF.bar.style.width=p+'%';
+ IREF.steps.forEach((s,i)=>{s.classList.toggle('done',i<ph||(p>=100));s.classList.toggle('act',i===ph&&p<100);
+  const sp=s.querySelector('.spct');if(sp)sp.textContent=i<ph||p>=100?'✓ listo':i===ph?(ph===0?Math.floor(p/55*100)+'% · '+((p/55*412)|0)+' MB':ph===2?Math.floor((p-62)/28*100)+'% · 21 482 archivos':'procesando…'):'en espera';});
+ const mark=Math.floor(p/12);
+ if(mark!==inst.lastMark){inst.lastMark=mark;
+  if(ph===0)ilog('recv '+((p/55*412)|0)+' MB · <span class="lok">'+(7.6+Math.random()*1.6).toFixed(1)+' MB/s</span>');
+  else if(ph===1&&mark===4)ilog('sha256 <span class="lok">✓ 9f3a…c21d</span> · firma válida');
+  else if(ph===2&&mark===6)ilog('extrayendo rootfs · xz -9 · 21 482 archivos');
+  else if(ph===3&&mark===7)ilog('useradd dev · montando /proc /sys /dev ('+S.backend+')');}
+ if(now-inst.lastSec>1000){inst.lastSec=now;IREF.spd.textContent=(7.6+Math.random()*1.6).toFixed(1)+' MB/s';
+  const eta=Math.max(0,Math.ceil((100-p)/0.36*0.12));IREF.eta.textContent='00:'+String(Math.min(59,eta)).padStart(2,'0');}
+ if(p>=100){ilog('<span class="lok">✔ BrowKnow Linux instalada · sesión lista</span>');
+  if(IREF.cta)IREF.cta.hidden=false;inst.doneAt=now+4600;}}
+
+/* ================= TOASTS / COPIAR / DESCARGAR ================= */
+function toast(msg,type,action){const box=$('#toasts');if(!box)return;
+ while(box.children.length>=3)box.firstChild.remove();
+ const t=document.createElement('div');t.className='toast'+(type?' '+type:'');
+ t.innerHTML=(type==='err'?ic('x',15):type==='warn'?ic('zap',15):ic('check',15))+'<span class="grow">'+esc(msg)+'</span>';
+ if(action){const b=document.createElement('button');b.textContent=action.label;b.onclick=()=>{action.cb();kill();};t.appendChild(b);}
+ box.appendChild(t);let killed=false;
+ function kill(){if(killed)return;killed=true;t.classList.add('out');setTimeout(()=>t.remove(),260);}
+ t.addEventListener('click',e=>{if(e.target.tagName!=='BUTTON')kill();});
+ setTimeout(kill,action?6000:3400);}
+async function copyText(txt,label){try{await navigator.clipboard.writeText(txt);toast((label||'Código')+' copiado ✓');}
+ catch(e){try{const ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();toast((label||'Código')+' copiado ✓');}catch(err){toast('No se pudo copiar','err');}}}
+function download(name,content,mime){const b=new Blob([content],{type:mime||'text/plain;charset=utf-8'});
+ const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(u),1500);toast(name+' descargado ✓');}
+
+/* ================= DELEGACIÓN ================= */
+document.addEventListener('input',e=>{const el=e.target,k=el.dataset.key;
+ if(el.type==='range')paintRange(el);
+ if(!k)return;
+ if(k==='accent'){S.accent=el.value;}
+ else if(k==='fontpx'){S.font=clamp(+el.value/13,.85,1.35);}
+ else if(el.type==='checkbox'){S[k]=el.checked;}
+ else if(el.type==='range'){S[k]=+el.value;}
+ else{S[k]=el.value;}
+ applyState();});
+document.addEventListener('click',e=>{
+ const g=e.target.closest('[data-goto]');
+ if(g){e.preventDefault();const dest=document.getElementById(g.dataset.goto);if(dest)dest.scrollIntoView({behavior:reduced?'auto':'smooth',block:'start'});return;}
+ const th=e.target.closest('[data-theme]');if(th){S.theme=th.dataset.theme;S.accent='';applyState();toast('Tema '+THEMES[S.theme].n+' aplicado a las 8 pantallas');return;}
+ const be=e.target.closest('[data-backend]');if(be){if(S.backend!==be.dataset.backend){S.backend=be.dataset.backend;applyState();
+  toast(S.backend==='chroot'?'Motor chroot · requiere root verificado':'Motor proot · sin root, compatible total',S.backend==='chroot'?'warn':undefined);}return;}
+ const cu=e.target.closest('[data-cursor]');if(cu){S.cursor=cu.dataset.cursor;applyState();return;}
+ const de=e.target.closest('[data-dens]');if(de){S.dens=+de.dataset.dens;applyState();return;}
+ const hx=e.target.closest('[data-hex]');if(hx){copyText(hx.dataset.hex,'Hex '+hx.dataset.hex);return;}
+ const cp=e.target.closest('[data-copy]');if(cp){const pre=$(cp.dataset.copy);if(pre)copyText(pre.textContent,'Código');return;}
+ const dl=e.target.closest('[data-dl]');if(dl){const k=dl.dataset.dl;
+  if(k==='dart')download('bk_theme.dart',buildDart(),'text/plain;charset=utf-8');
+  else if(k==='json')download('browknow.tokens.json',tokensJSON(),'application/json');return;}
+ const sd=e.target.closest('[data-segdemo]');if(sd){sd.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===sd));return;}
+ const ac=e.target.closest('[data-act]');if(!ac)return;
+ const act=ac.dataset.act;
+ if(act.startsWith('k-')||act==='paste'||act==='keys-hide'||act==='keys-show'){termKey(act);return;}
+ switch(act){
+  case 'acc-clear':S.accent='';applyState();toast('Acento del tema restaurado');break;
+  case 'reset':S=Object.assign({},DEF);D.bk={run:true,hidden:false};D.deb={run:false,hidden:false};
+   term.lines=[];term.si=0;term.ti=0;term.phase='type';term.input='';term.q=[];term.hist=[];term.ctrl=false;term.alt=false;term.tab='bk';
+   $$('.ttab').forEach(t=>t.classList.toggle('on',t.dataset.tab==='bk'));resetInst();applyState();renderTerm();toast('Todo restablecido al estilo Fósforo original');break;
+  case 'rand':{const ks=Object.keys(THEMES);S.theme=ks[Math.floor(Math.random()*ks.length)];
+   const pool=['','#7CFFB2','#FFD84D','#FF6A3D','#9D6BFF','#38E1FF','#FF4FA3'];S.accent=pool[Math.floor(Math.random()*pool.length)];
+   S.radius=8+Math.floor(Math.random()*21);S.glow=+(0.3+Math.random()*0.6).toFixed(2);S.font=+(0.95+Math.random()*0.2).toFixed(2);
+   S.cursor=['block','bar','line'][Math.floor(Math.random()*3)];applyState();toast('🎲 Estilo aleatorio aplicado');break;}
+  case 'theme-reset':S.theme='fosforo';S.accent='';S.font=1;S.lh=1.4;S.op=.94;S.cursor='block';S.scan=true;applyState();toast('Apariencia restablecida');break;
+  case 'inst-cancel':inst.paused=!inst.paused;ac.textContent=inst.paused?'Reanudar':'Cancelar';toast(inst.paused?'Instalación en pausa':'Descarga reanudada',inst.paused?'warn':undefined);break;
+  case 'ttab':term.tab=ac.dataset.tab;$$('.ttab').forEach(t=>t.classList.toggle('on',t===ac));renderTerm();break;
+  case 'ttab-new':toast('Nueva sesión bk-2 creada (demo)');break;
+  case 'd-run':{const d=D[ac.dataset.id];d.run=!d.run;renderDistros();sizePhones();
+   toast((ac.dataset.id==='bk'?'BrowKnow Linux':'Debian 12')+(d.run?' iniciada · sesión lista ✓':' detenida'),d.run?undefined:'warn');break;}
+  case 'd-snap':toast('Snapshot bk-2026.12.17 creado · 96 MB ✓');break;
+  case 'd-del':{const id=ac.dataset.id;
+   if(ac.dataset.arm){D[id].hidden=true;renderDistros();sizePhones();
+    toast((id==='bk'?'BrowKnow Linux':'Debian 12')+' eliminada','err',{label:'Deshacer',cb:()=>{D[id].hidden=false;renderDistros();sizePhones();toast('Distro restaurada ✓');}});}
+   else{ac.dataset.arm='1';ac.style.color='var(--err)';ac.style.borderColor='var(--err)';ac.title='Toca otra vez para confirmar';
+    setTimeout(()=>{delete ac.dataset.arm;ac.style.color='';ac.style.borderColor='';},2600);}break;}
+  case 'danger':{const b=$('#dangerBtn');
+   if(b.dataset.arm){delete b.dataset.arm;b.classList.remove('arm');b.textContent='Eliminar rootfs de BrowKnow';
+    D.bk.run=false;renderDistros();resetInst();sizePhones();toast('rootfs eliminado (simulado) · instalación reiniciada','err');}
+   else{b.dataset.arm='1';b.classList.add('arm');b.textContent='⚠ Confirmar eliminación definitiva';
+    setTimeout(()=>{if(b.dataset.arm){delete b.dataset.arm;b.classList.remove('arm');b.textContent='Eliminar rootfs de BrowKnow';}},3200);}break;}
+  case 'demo':toast('Así se sentirá el InkWell en Flutter ✓');break;
+ }});
+$('#selMirror').addEventListener('change',e=>{inst.mirror=e.target.value;resetInst();toast('Mirror: '+inst.mirror);});
+const tb=$('#termBody');
+tb.addEventListener('scroll',()=>{term.stick=tb.scrollTop+tb.clientHeight>=tb.scrollHeight-24;});
+tb.addEventListener('click',()=>{tb.focus();});
+tb.addEventListener('keydown',e=>{const map={Escape:'k-esc',Tab:'k-tab',Enter:'k-enter',ArrowUp:'k-up',ArrowDown:'k-down',ArrowLeft:'k-left',ArrowRight:'k-right'};
+ if(map[e.key]){e.preventDefault();termKey(map[e.key]);}
+ else if(e.key==='Backspace'){e.preventDefault();term.input=term.input.slice(0,-1);setManual();}
+ else if(e.key.length===1&&!e.ctrlKey&&!e.metaKey){e.preventDefault();term.input+=e.key;setManual();}});
+
+/* ================= ESCALADO / MEDIDAS ================= */
+function sizePhones(){$$('.pwrap').forEach(w=>{const ph=w.querySelector('.phone');if(!ph)return;
+ const s=Math.min(1,w.clientWidth/384);ph.style.transform='scale('+s+')';w.style.height=(ph.offsetHeight*s)+'px';});}
+function measure(){const h=$('#top').offsetHeight;document.documentElement.style.setProperty('--head-h',h+'px');
+ const stick=h+(window.innerWidth<1120?$('#rail').offsetHeight:0);
+ document.documentElement.style.setProperty('--stick-h',stick+'px');}
+let rzT=null;
+window.addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{measure();sizePhones();},120);});
+
+/* ================= OBSERVERS / VIDA ================= */
+let termVisible=false,instVisible=false;
+if('IntersectionObserver' in window){
+ const rv=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');rv.unobserve(x.target);}}),{threshold:.1});
+ $$('.rv').forEach(el=>rv.observe(el));
+ const spy=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){$$('.nlink').forEach(a=>a.classList.toggle('on',a.dataset.sec===x.target.id));}}),{rootMargin:'-40% 0px -55% 0px'});
+ ['sistema','flujo','terminal','personalizacion','gestion','export'].forEach(id=>{const el=document.getElementById(id);if(el)spy.observe(el);});
+ const vis=new IntersectionObserver(es=>es.forEach(x=>{if(x.target.id==='s05')termVisible=x.isIntersecting;if(x.target.id==='s04')instVisible=x.isIntersecting;}),{threshold:.15});
+ vis.observe($('#s05'));vis.observe($('#s04'));
+}else{$$('.rv').forEach(el=>el.classList.add('in'));termVisible=true;instVisible=true;}
+/* parallax suave */
+let scPend=false;
+window.addEventListener('scroll',()=>{if(scPend||reduced)return;scPend=true;requestAnimationFrame(()=>{scPend=false;
+ const y=window.scrollY;$('#aura').style.transform='translate3d(0,'+(y*0.05)+'px,0)';
+ const wm=$('#wm');if(wm)wm.style.transform='translateY('+(y*0.1)+'px)';});},{passive:true});
+/* un único reloj para terminal + instalación */
+setInterval(()=>{if(document.hidden)return;const now=performance.now();
+ if(termVisible)tickTerm(now);
+ if(instVisible)tickInst(now);},120);
+
+/* ================= INIT ================= */
+cacheInst();resetInst();applyState();measure();renderTerm();
+requestAnimationFrame(()=>{measure();sizePhones();});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{measure();sizePhones();});
+window.addEventListener('load',()=>{measure();sizePhones();});
+})();
+</script>
+</body>
+</html>

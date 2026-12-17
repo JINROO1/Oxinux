@@ -1,0 +1,78 @@
+import 'package:flutter/material.dart';
+
+/// Values transcribed from the mockup's THEMES and buildDart export.
+class BkSeed {
+  const BkSeed(this.name, this.accent, this.secondary, this.ink, this.terminal);
+  final String name;
+  final Color accent, secondary, ink, terminal;
+
+  static const all = [
+    BkSeed('Fósforo', Color(0xff3bff8b), Color(0xff38e1ff),
+        Color(0xff03130a), Color(0xff0a120d)),
+    BkSeed('Ámbar CRT', Color(0xffffb020), Color(0xffff6a3d),
+        Color(0xff1a0e00), Color(0xff120e07)),
+    BkSeed('Plasma', Color(0xffff4fa3), Color(0xff9d6bff),
+        Color(0xff1a0410), Color(0xff120a10)),
+    BkSeed('Hielo', Color(0xff38e1ff), Color(0xff7cffb2),
+        Color(0xff031014), Color(0xff081014)),
+  ];
+}
+
+@immutable
+class BkTokens extends ThemeExtension<BkTokens> {
+  const BkTokens({this.seed = BkSeed.all[0], this.fs = 1});
+  final BkSeed seed;
+  final double fs;
+  static const background = Color(0xff0a0f0d);
+  static const surface = Color(0xff151e1a);
+  static const elevated = Color(0xff1b2620);
+  static const border = Color(0xff31423a);
+  static const text = Color(0xffe9f5ee);
+  static const muted = Color(0xff93a89c);
+  static const ok = Color(0xff34d97b);
+  static const warn = Color(0xffffb020);
+  static const error = Color(0xffff5c5c);
+  static const info = Color(0xff38e1ff);
+  static const magenta = Color(0xffff4fa3);
+  static const radius = 20.0;
+
+  @override
+  BkTokens copyWith({BkSeed? seed, double? fs}) =>
+      BkTokens(seed: seed ?? this.seed, fs: fs ?? this.fs);
+
+  @override
+  BkTokens lerp(covariant BkTokens? other, double t) {
+    if (other == null) return this;
+    return BkTokens(
+      seed: BkSeed(
+        t < .5 ? seed.name : other.seed.name,
+        Color.lerp(seed.accent, other.seed.accent, t)!,
+        Color.lerp(seed.secondary, other.seed.secondary, t)!,
+        Color.lerp(seed.ink, other.seed.ink, t)!,
+        Color.lerp(seed.terminal, other.seed.terminal, t)!,
+      ),
+      fs: fs + (other.fs - fs) * t,
+    );
+  }
+}
+
+ThemeData buildBkTheme(BkTokens tokens) {
+  final seed = tokens.seed;
+  final base = ThemeData.dark(useMaterial3: true);
+  return base.copyWith(
+    colorScheme: ColorScheme.dark(
+      primary: seed.accent,
+      secondary: seed.secondary,
+      onPrimary: seed.ink,
+      surface: BkTokens.surface,
+      onSurface: BkTokens.text,
+      error: BkTokens.error,
+    ),
+    scaffoldBackgroundColor: BkTokens.background,
+    extensions: [tokens],
+    navigationBarTheme: NavigationBarThemeData(
+      backgroundColor: BkTokens.surface,
+      indicatorColor: seed.accent.withOpacity(.14),
+    ),
+  );
+}
