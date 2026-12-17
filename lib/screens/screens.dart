@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../state/app_state.dart';
-import '../theme/bk_theme.dart';
 import '../widgets/bk_controls.dart';
 import 'appearance.dart';
 import 'distro_overview.dart';
