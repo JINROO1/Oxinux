@@ -156,3 +156,24 @@ class _Spec extends StatelessWidget {
     );
   }
 }
+
+class BkEngineBadge extends StatelessWidget {
+  const BkEngineBadge({super.key, required this.engine});
+  final String engine;
+
+  @override
+  Widget build(BuildContext context) {
+    final isRoot = engine == 'chroot';
+    final color = isRoot ? BkTokens.warn : BkTokens.ok;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: .08),
+        border: Border.all(color: color.withValues(alpha: .45)),
+        borderRadius: BorderRadius.circular(99),
+      ),
+      child: Text(isRoot ? 'chroot · requiere root' : 'proot · sin root',
+          style: TextStyle(color: color, fontFamily: 'JetBrainsMono', fontSize: 10)),
+    );
+  }
+}

@@ -40,3 +40,7 @@ El workflow `Referencias HTML` captura las ocho pantallas para cuatro temas y es
 ## Arranque sin núcleo
 
 La composición inicial incorpora logo, tarjeta de estado y CTA inspirados en el mockup. Hasta conectar el bridge real se muestran «No disponible» y «Sin comprobar», sin porcentaje ni checks falsos, y se permite continuar manualmente a la bienvenida. La navegación automática y las comprobaciones auténticas siguen pendientes; todavía no hay comparación golden.
+
+## Estado inicial de instalación
+
+La pantalla de instalación muestra la distro, el motor seleccionado y las cuatro etapas en espera sin inventar URL, progreso ni métricas. El mirror no es seleccionable hasta disponer del manifiesto auténtico. La etiqueta compartida refleja el motor elegido en instalación, terminal, distros y ajustes; indica requisito de root, no una verificación de root. El instalador real y sus controles siguen pendientes de M3/M4.

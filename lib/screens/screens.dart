@@ -7,6 +7,7 @@ import '../theme/bk_theme.dart';
 import '../widgets/bk_controls.dart';
 import 'appearance.dart';
 import 'onboarding.dart';
+import 'install.dart';
 import 'splash.dart';
 
 /// Initial navigation shell; no installation or terminal operation is simulated.
@@ -65,7 +66,11 @@ class BkScreen extends ConsumerWidget {
                 label: 'Continuar con $engine',
                 onPressed: () => context.go('/instalar'),
               ),
+            ] else if (route == 'instalar') ...[
+              BkInstall(engine: engine),
             ] else if (route == 'ajustes') ...[
+              BkEngineBadge(engine: engine),
+              const SizedBox(height: 12),
               const Text('Motor de ejecución'),
               const SizedBox(height: 8),
               SegmentedButton<String>(
@@ -83,17 +88,17 @@ class BkScreen extends ConsumerWidget {
             ] else if (route == 'apariencia') ...[
               const BkAppearance(),
             ] else if (route == 'distros') ...[
+              BkEngineBadge(engine: engine),
+              const SizedBox(height: 12),
               const Text('La gestión de distros aún no está disponible.'),
               TextButton(
                 onPressed: () => context.go('/motor'),
                 child: const Text('Instalar nueva distro'),
               ),
             ] else ...[
-              Text('Motor seleccionado: $engine'),
-              const SizedBox(height: 8),
-              Text(route == 'terminal'
-                  ? 'La terminal aún no está disponible: falta el núcleo Rust.'
-                  : 'La instalación aún no está disponible: falta el núcleo Rust y el manifiesto verificado.'),
+              BkEngineBadge(engine: engine),
+              const SizedBox(height: 12),
+              const Text('La terminal aún no está disponible: falta el núcleo Rust.'),
             ],
           ],
         ),
