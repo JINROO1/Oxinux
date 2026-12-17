@@ -5,12 +5,15 @@ import json
 import shutil
 
 from PIL import Image, ImageChops, ImageEnhance, ImageStat
+from visual_manifest import validate_manifest
 
 root = Path('visual-report')
 reference = Path('mockup-references')
 manifest = json.loads((reference / 'manifest.json').read_text())
-if len(manifest['files']) != 64:
-    raise SystemExit('Se esperaban 64 referencias HTML')
+try:
+    validate_manifest(manifest, reference, root / 'flutter')
+except ValueError as error:
+    raise SystemExit(str(error)) from error
 (root / 'html').mkdir(parents=True, exist_ok=True)
 (root / 'diff').mkdir(parents=True, exist_ok=True)
 rows = []

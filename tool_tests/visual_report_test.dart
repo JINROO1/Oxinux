@@ -43,15 +43,15 @@ void main() {
     const names = ['fosforo', 'ambar', 'plasma', 'hielo'];
     final output = Directory('visual-report/flutter')
       ..createSync(recursive: true);
-    final container = ProviderContainer();
-    addTearDown(container.dispose);
-    final boundaryKey = GlobalKey();
 
     for (var theme = 0; theme < BkSeed.all.length; theme++) {
       for (final scale in [1.0, 1.25]) {
         final tokens = BkTokens(seed: BkSeed.all[theme], fs: scale);
-        container.read(tokensProvider.notifier).update(tokens);
         for (var screen = 0; screen < routes.length; screen++) {
+          // Each capture starts with fresh navigation, scroll and provider state.
+          final container = ProviderContainer();
+          container.read(tokensProvider.notifier).update(tokens);
+          final boundaryKey = GlobalKey();
           await tester.pumpWidget(UncontrolledProviderScope(
             container: container,
             child: RepaintBoundary(
@@ -86,6 +86,8 @@ void main() {
           final id = (screen + 1).toString().padLeft(2, '0');
           final file = 's$id-${names[theme]}-${scale.toStringAsFixed(2)}.png';
           File('${output.path}/$file').writeAsBytesSync(bytes);
+          await tester.pumpWidget(const SizedBox.shrink());
+          container.dispose();
         }
       }
     }

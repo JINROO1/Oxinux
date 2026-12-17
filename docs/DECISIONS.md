@@ -76,3 +76,7 @@ Se añade una prueba del flujo de navegación con persistencia de motor y tema. 
 ## Comparación de Motor con referencia
 
 Se revisaron las capturas `s03-fosforo-1.00` del [informe diagnóstico de CI](https://github.com/JINROO1/Oxinux/actions/runs/50079331589): el CTA aparecía demasiado alto, la cabecera tenía escala/peso distintos y faltaban contenedores de iconos y badges. Se ajustan la composición, los tokens y el pie fijo con scroll para tamaños grandes. El harness de capturas carga Material Icons localmente; antes mostraba glifos cuadrados que no reflejaban el APK. La tarjeta mantiene «Root» en vez de «Root + Magisk», pues Magisk no es requisito universal para chroot. No se considera M1 aprobado sin revisar los nuevos diffs y el resto de pantallas.
+
+## Aislamiento y cobertura de capturas diagnósticas
+
+Cada captura Flutter parte de un árbol y contenedor de estado nuevos para impedir que el scroll o las preferencias temporales de otra combinación contaminen el informe. El comparador comprueba las 64 combinaciones únicas, metadatos y SHA-256 de las referencias HTML antes de comparar; estas comprobaciones validan integridad y cobertura, no equivalencia visual ni estados. La matriz sigue siendo diagnóstica: los estados simulados del HTML no se corresponden aún con estados funcionales de Flutter.

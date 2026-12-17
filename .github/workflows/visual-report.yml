@@ -30,6 +30,8 @@ jobs:
           npm install --no-save --ignore-scripts playwright@1.49.1
           npx playwright install --with-deps chromium
           python3 -m pip install Pillow==11.1.0
+      - name: Validar matriz de referencias
+        run: python3 -m unittest discover -s tools/tests -v
       - name: Capturar HTML
         run: node tools/render_mockup.cjs
       - name: Capturar Flutter
