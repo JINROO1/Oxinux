@@ -68,14 +68,17 @@ void main() {
             try {
               final data =
                   await image.toByteData(format: ui.ImageByteFormat.png);
-              if (data == null)
+              if (data == null) {
                 throw StateError('No se pudo codificar la captura');
+              }
               return data.buffer.asUint8List();
             } finally {
               image.dispose();
             }
           });
-          if (bytes == null) throw StateError('No se pudo generar la captura');
+          if (bytes == null) {
+            throw StateError('No se pudo generar la captura');
+          }
           final id = (screen + 1).toString().padLeft(2, '0');
           final file = 's$id-${names[theme]}-${scale.toStringAsFixed(2)}.png';
           File('${output.path}/$file').writeAsBytesSync(bytes);
