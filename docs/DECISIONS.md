@@ -60,3 +60,7 @@ Interlineado, opacidad, forma de cursor, scanlines, ligaduras y háptica se guar
 ## Scrollbars y controles de apariencia
 
 Se aplica un comportamiento de scroll compartido con scrollbar de 4 dp y color derivado del acento, también en las capturas Flutter del informe diagnóstico. Las pruebas comprueban el scroll y la interacción de cursor, scanlines y restablecimiento. La verificación visual y de accesibilidad en dispositivos reales sigue pendiente.
+
+## Estados de Distros y Ajustes
+
+Las pantallas incluyen tarjetas de almacenamiento y núcleo explícitamente no disponibles, sin cifras ni versiones de ejemplo. La selección de motor sigue activa y compartida; el borrado se muestra deshabilitado hasta contar con una implementación segura y confirmación real. Wake-lock, ahorro y autoinicio no se simulan. Las vistas no sustituyen la gestión real ni completan M5.

@@ -6,6 +6,8 @@ import '../state/app_state.dart';
 import '../theme/bk_theme.dart';
 import '../widgets/bk_controls.dart';
 import 'appearance.dart';
+import 'distro_overview.dart';
+import 'settings.dart';
 import 'onboarding.dart';
 import 'install.dart';
 import 'splash.dart';
@@ -69,32 +71,11 @@ class BkScreen extends ConsumerWidget {
             ] else if (route == 'instalar') ...[
               BkInstall(engine: engine),
             ] else if (route == 'ajustes') ...[
-              BkEngineBadge(engine: engine),
-              const SizedBox(height: 12),
-              const Text('Motor de ejecución'),
-              const SizedBox(height: 8),
-              SegmentedButton<String>(
-                segments: const [
-                  ButtonSegment(value: 'proot', label: Text('proot')),
-                  ButtonSegment(value: 'chroot', label: Text('chroot')),
-                ],
-                selected: {engine},
-                onSelectionChanged: (value) =>
-                    ref.read(engineProvider.notifier).update(value.first),
-              ),
-              if (engine == 'chroot')
-                const Text('chroot requiere root verificado.',
-                    style: TextStyle(color: BkTokens.warn)),
+              const BkSettings(),
             ] else if (route == 'apariencia') ...[
               const BkAppearance(),
             ] else if (route == 'distros') ...[
-              BkEngineBadge(engine: engine),
-              const SizedBox(height: 12),
-              const Text('La gestión de distros aún no está disponible.'),
-              TextButton(
-                onPressed: () => context.go('/motor'),
-                child: const Text('Instalar nueva distro'),
-              ),
+              BkDistroOverview(engine: engine),
             ] else ...[
               BkEngineBadge(engine: engine),
               const SizedBox(height: 12),
