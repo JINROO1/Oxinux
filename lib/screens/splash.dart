@@ -18,7 +18,9 @@ class BkSplash extends StatelessWidget {
           return SingleChildScrollView(
             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 24),
             child: ConstrainedBox(
-              constraints: BoxConstraints(minHeight: (constraints.maxHeight - 48).clamp(0, double.infinity)),
+              constraints: BoxConstraints(
+                  minHeight:
+                      (constraints.maxHeight - 48).clamp(0, double.infinity)),
               child: Center(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -27,29 +29,48 @@ class BkSplash extends StatelessWidget {
                       width: 88,
                       height: 88,
                       decoration: BoxDecoration(
-                        gradient: LinearGradient(colors: [seed.accent, seed.secondary]),
-                        borderRadius: BorderRadius.circular(BkTokens.radius * .65),
-                        boxShadow: [BoxShadow(color: seed.accent.withValues(alpha: .35), blurRadius: 22)],
+                        gradient: LinearGradient(
+                            colors: [seed.accent, seed.secondary]),
+                        borderRadius:
+                            BorderRadius.circular(BkTokens.radius * .65),
+                        boxShadow: [
+                          BoxShadow(
+                              color: seed.accent.withValues(alpha: .35),
+                              blurRadius: 22)
+                        ],
                       ),
                       child: Center(
-                        child: Text('>_', style: TextStyle(
-                          fontFamily: 'JetBrainsMono', fontWeight: FontWeight.w700,
-                          fontSize: 30 * tokens.fs, color: seed.ink)),
+                        child: Text('>_',
+                            style: TextStyle(
+                                fontFamily: 'JetBrainsMono',
+                                fontWeight: FontWeight.w700,
+                                fontSize: 30 * tokens.fs,
+                                color: seed.ink)),
                       ),
                     ),
                     const SizedBox(height: 24),
-                    Text('BROWKNOW', textAlign: TextAlign.center,
+                    Text('BROWKNOW',
+                        textAlign: TextAlign.center,
                         style: TextStyle(
-                          color: seed.accent, fontFamily: 'JetBrainsMono',
-                          fontWeight: FontWeight.w700, fontSize: 21 * tokens.fs,
+                          color: seed.accent,
+                          fontFamily: 'JetBrainsMono',
+                          fontWeight: FontWeight.w700,
+                          fontSize: 21 * tokens.fs,
                           letterSpacing: 5,
-                          shadows: [Shadow(color: seed.accent.withValues(alpha: .55), blurRadius: 7)],
+                          shadows: [
+                            Shadow(
+                                color: seed.accent.withValues(alpha: .55),
+                                blurRadius: 7)
+                          ],
                         )),
                     const SizedBox(height: 6),
-                    Text('TERMINAL LINUX · RUST CORE', textAlign: TextAlign.center,
+                    Text('TERMINAL LINUX · RUST CORE',
+                        textAlign: TextAlign.center,
                         style: TextStyle(
-                          color: BkTokens.muted, fontFamily: 'JetBrainsMono',
-                          fontSize: 9.5 * tokens.fs, letterSpacing: 1.2,
+                          color: BkTokens.muted,
+                          fontFamily: 'JetBrainsMono',
+                          fontSize: 9.5 * tokens.fs,
+                          letterSpacing: 1.2,
                         )),
                     const SizedBox(height: 24),
                     Container(
@@ -74,7 +95,9 @@ class BkSplash extends StatelessWidget {
                       style: TextStyle(color: BkTokens.muted),
                     ),
                     const SizedBox(height: 16),
-                    BkPrimaryButton(label: 'Continuar', onPressed: () => context.go('/onboarding')),
+                    BkPrimaryButton(
+                        label: 'Continuar',
+                        onPressed: () => context.go('/onboarding')),
                   ],
                 ),
               ),
@@ -98,10 +121,17 @@ class _BootRow extends StatelessWidget {
       label: '$label: $status',
       child: ExcludeSemantics(
         child: Row(children: [
-          Expanded(child: Text(label, style: TextStyle(
-            fontFamily: 'JetBrainsMono', fontSize: 11 * tokens.fs))),
-          Flexible(child: Text(status, textAlign: TextAlign.end, style: TextStyle(
-            color: BkTokens.warn, fontFamily: 'JetBrainsMono', fontSize: 10 * tokens.fs))),
+          Expanded(
+              child: Text(label,
+                  style: TextStyle(
+                      fontFamily: 'JetBrainsMono', fontSize: 11 * tokens.fs))),
+          Flexible(
+              child: Text(status,
+                  textAlign: TextAlign.end,
+                  style: TextStyle(
+                      color: BkTokens.warn,
+                      fontFamily: 'JetBrainsMono',
+                      fontSize: 10 * tokens.fs))),
         ]),
       ),
     );

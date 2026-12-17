@@ -4,7 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:oxinux/main.dart';
 
 void main() {
-  testWidgets('arranque muestra estados honestos con texto ampliado', (tester) async {
+  testWidgets('arranque muestra estados honestos con texto ampliado',
+      (tester) async {
     await tester.binding.setSurfaceSize(const Size(360, 760));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(const ProviderScope(
