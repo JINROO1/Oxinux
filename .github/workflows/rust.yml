@@ -31,3 +31,18 @@ jobs:
           exit "$result"
       - name: Test
         run: cargo test --locked --workspace
+  bridge-integration:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.27.4'
+          channel: stable
+          cache: true
+      - uses: dtolnay/rust-toolchain@stable
+      - run: flutter pub get
+      - name: Build native bridge
+        run: cargo build --locked --manifest-path rust/Cargo.toml -p bk-bridge
+      - name: Exercise Dart to PTY round trip
+        run: flutter test tool_tests/bridge_integration_test.dart
