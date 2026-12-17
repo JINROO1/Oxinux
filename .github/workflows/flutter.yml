@@ -62,8 +62,17 @@ jobs:
         run: flutter build apk --release --target-platform android-arm64
       - name: Verificar biblioteca Rust arm64 en APKs
         run: |
-          unzip -l build/app/outputs/flutter-apk/app-debug.apk | grep -F 'lib/arm64-v8a/libbk_bridge.so'
-          unzip -l build/app/outputs/flutter-apk/app-release.apk | grep -F 'lib/arm64-v8a/libbk_bridge.so'
+          python3 - <<'PYCODE'
+          import zipfile
+          for kind in ('debug', 'release'):
+              path = f'build/app/outputs/flutter-apk/app-{kind}.apk'
+              with zipfile.ZipFile(path) as apk:
+                  libraries = [name for name in apk.namelist() if name.endswith('.so')]
+              print(f'::notice::{kind}: {libraries}')
+              if 'lib/arm64-v8a/libbk_bridge.so' not in libraries:
+                  print(f'::error::Falta libbk_bridge.so en {kind}: {libraries}')
+                  raise SystemExit(1)
+          PYCODE
       - name: Publicar APK de prueba
         uses: actions/upload-artifact@v4
         with:
