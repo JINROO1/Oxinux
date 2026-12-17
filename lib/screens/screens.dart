@@ -65,7 +65,7 @@ class BkScreen extends ConsumerWidget {
                 BkEngineCard(
                   name: option,
                   selected: engine == option,
-                  onTap: () => ref.read(engineProvider.notifier).state = option,
+                  onTap: () => ref.read(engineProvider.notifier).update(option),
                 ),
                 const SizedBox(height: 12),
               ],
@@ -90,7 +90,7 @@ class BkScreen extends ConsumerWidget {
                 ],
                 selected: {engine},
                 onSelectionChanged: (value) =>
-                    ref.read(engineProvider.notifier).state = value.first,
+                    ref.read(engineProvider.notifier).update(value.first),
               ),
               if (engine == 'chroot')
                 const Text('chroot requiere root verificado.',

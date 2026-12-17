@@ -24,3 +24,7 @@ Se incorporan Space Grotesk y JetBrains Mono variables junto con sus licencias O
 ## Pantalla de apariencia en M1
 
 Se sustituye la lista de semillas por una cuadrícula seleccionable y se añade escala de fuente y restablecimiento en memoria. Los controles de terminal aún no se ofrecen como funcionales: faltan el terminal real y la persistencia. La escala modifica la tipografía del tema y componentes adaptados; la fidelidad y accesibilidad de todas las pantallas aún requieren pruebas y goldens.
+
+## Persistencia inicial
+
+El motor, la semilla y la escala de fuente usan claves versionadas de SharedPreferences y se restauran al iniciar. Las escrituras se serializan y los errores se muestran en la interfaz. El resto de preferencias y migraciones todavía están pendientes; la escala actual sigue el rango del slider de 12 a 17 px del mockup. La persistencia no habilita motores ni instalaciones aún no implementados.

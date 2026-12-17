@@ -11,7 +11,7 @@ class BkAppearance extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = ref.watch(tokensProvider);
     void update(BkTokens value) =>
-        ref.read(tokensProvider.notifier).state = value;
+        ref.read(tokensProvider.notifier).update(value);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
