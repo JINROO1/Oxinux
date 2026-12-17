@@ -19,13 +19,21 @@ jobs:
         with:
           components: rustfmt
       - name: Generate bridge and format
+        shell: bash
         run: |
-          flutter pub get
-          cargo install flutter_rust_bridge_codegen --version 2.7.0 --locked
-          flutter_rust_bridge_codegen generate
-          cd rust
-          cargo generate-lockfile
-          cargo fmt --all
+          set +e
+          {
+            flutter pub get &&
+            cargo install flutter_rust_bridge_codegen --version 2.7.0 --locked &&
+            flutter_rust_bridge_codegen generate &&
+            (cd rust && cargo generate-lockfile && cargo fmt --all)
+          } > generate.log 2>&1
+          result=$?
+          cat generate.log
+          if [ "$result" -ne 0 ]; then
+            python3 -c "from pathlib import Path; s=Path('generate.log').read_text()[-10000:]; print('::error::'+s.replace('%','%25').replace(chr(13),'%0D').replace(chr(10),'%0A'))"
+          fi
+          exit "$result"
       - name: Save generated sources on current branch
         run: |
           git config user.name 'github-actions[bot]'
