@@ -69,7 +69,10 @@ impl Session {
 
 fn validate_size(rows: u16, cols: u16) -> io::Result<()> {
     if rows == 0 || cols == 0 {
-        return Err(io::Error::new(io::ErrorKind::InvalidInput, "PTY size must be nonzero"));
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidInput,
+            "PTY size must be nonzero",
+        ));
     }
     Ok(())
 }
@@ -105,7 +108,10 @@ mod tests {
                     break;
                 }
                 output.extend_from_slice(&bytes[..count]);
-                if output.windows(b"oxinux-pty-ok".len()).any(|w| w == b"oxinux-pty-ok") {
+                if output
+                    .windows(b"oxinux-pty-ok".len())
+                    .any(|w| w == b"oxinux-pty-ok")
+                {
                     let _ = tx.send(output);
                     return;
                 }
@@ -114,7 +120,9 @@ mod tests {
         // Split the token so terminal echo alone cannot satisfy the assertion.
         writer.write_all(b"printf 'oxinux-%s\\n' pty-ok\n").unwrap();
         writer.flush().unwrap();
-        let output = rx.recv_timeout(Duration::from_secs(10)).expect("PTY output timed out");
+        let output = rx
+            .recv_timeout(Duration::from_secs(10))
+            .expect("PTY output timed out");
         assert!(String::from_utf8_lossy(&output).contains("oxinux-pty-ok"));
         writer.write_all(b"exit\n").unwrap();
         writer.flush().unwrap();

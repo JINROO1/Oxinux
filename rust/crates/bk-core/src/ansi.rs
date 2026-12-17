@@ -61,17 +61,32 @@ mod tests {
     fn decodes_split_utf8_and_ansi_sequences() {
         let mut decoder = Decoder::default();
         assert_eq!(decoder.feed(b"A\x1b[3"), vec![Event::Print('A')]);
-        assert_eq!(decoder.feed(b"1m\xc3"), vec![Event::Csi {
-            params: vec![vec![31]], intermediates: vec![], ignore: false, action: 'm',
-        }]);
-        assert_eq!(decoder.feed(b"\xb1\n"), vec![Event::Print('ñ'), Event::Control(b'\n')]);
+        assert_eq!(
+            decoder.feed(b"1m\xc3"),
+            vec![Event::Csi {
+                params: vec![vec![31]],
+                intermediates: vec![],
+                ignore: false,
+                action: 'm',
+            }]
+        );
+        assert_eq!(
+            decoder.feed(b"\xb1\n"),
+            vec![Event::Print('ñ'), Event::Control(b'\n')]
+        );
     }
 
     #[test]
     fn preserves_csi_parameters() {
         let mut decoder = Decoder::default();
-        assert_eq!(decoder.feed(b"\x1b[2;10H"), vec![Event::Csi {
-            params: vec![vec![2], vec![10]], intermediates: vec![], ignore: false, action: 'H',
-        }]);
+        assert_eq!(
+            decoder.feed(b"\x1b[2;10H"),
+            vec![Event::Csi {
+                params: vec![vec![2], vec![10]],
+                intermediates: vec![],
+                ignore: false,
+                action: 'H',
+            }]
+        );
     }
 }
