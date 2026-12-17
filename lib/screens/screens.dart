@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../state/app_state.dart';
 import '../theme/bk_theme.dart';
+import '../widgets/bk_controls.dart';
 
 /// Initial navigation shell; no installation or terminal operation is simulated.
 class BkScreen extends ConsumerWidget {
@@ -56,7 +57,29 @@ class BkScreen extends ConsumerWidget {
                 onPressed: () => context.go('/distros'),
                 child: const Text('Ya tengo una distro'),
               ),
-            ] else if (route == 'motor' || route == 'ajustes') ...[
+            ] else if (route == 'motor') ...[
+              const Text('Podrás cambiarlo luego en Ajustes → Núcleo.'),
+              const SizedBox(height: 16),
+              for (final option in ['proot', 'chroot']) ...[
+                BkEngineCard(
+                  name: option,
+                  selected: engine == option,
+                  onTap: () => ref.read(engineProvider.notifier).state = option,
+                ),
+                const SizedBox(height: 12),
+              ],
+              if (engine == 'chroot') ...[
+                const Text(
+                  'chroot necesita root verificado. Se comprobará con su antes de instalar.',
+                  style: TextStyle(color: BkTokens.warn),
+                ),
+                const SizedBox(height: 12),
+              ],
+              BkPrimaryButton(
+                label: 'Continuar con $engine',
+                onPressed: () => context.go('/instalar'),
+              ),
+            ] else if (route == 'ajustes') ...[
               const Text('Motor de ejecución'),
               const SizedBox(height: 8),
               SegmentedButton<String>(
@@ -71,13 +94,6 @@ class BkScreen extends ConsumerWidget {
               if (engine == 'chroot')
                 const Text('chroot requiere root verificado.',
                     style: TextStyle(color: BkTokens.warn)),
-              if (route == 'motor') ...[
-                const SizedBox(height: 16),
-                FilledButton(
-                  onPressed: () => context.go('/instalar'),
-                  child: Text('Continuar con $engine'),
-                ),
-              ],
             ] else if (route == 'apariencia') ...[
               for (final seed in BkSeed.all)
                 ListTile(

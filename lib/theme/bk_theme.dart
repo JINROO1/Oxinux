@@ -70,6 +70,11 @@ ThemeData buildBkTheme(BkTokens tokens) {
       error: BkTokens.error,
     ),
     scaffoldBackgroundColor: BkTokens.background,
+    textTheme: base.textTheme.apply(
+      fontFamily: 'SpaceGrotesk',
+      bodyColor: BkTokens.text,
+      displayColor: BkTokens.text,
+    ),
     extensions: [tokens],
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: BkTokens.surface,

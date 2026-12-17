@@ -16,3 +16,7 @@ Por indicación del usuario, las pruebas y compilaciones se ejecutarán mediante
 ## 2026-12-17 — Primera base de M1
 
 Se añade una base de navegación y tema, no una implementación fiel completa. No se simulan el core, el instalador, la terminal, ni distros o métricas. Aún faltan fuentes locales, persistencia, componentes y pantallas fieles, Android versionado y goldens. Las superficies permanecen como en el export Fósforo, no derivadas por tema; por eso la adaptación visual multitema sigue pendiente. El workflow genera Android en el runner temporalmente; el APK release generado usa la configuración de firma predeterminada de Flutter y no es un artefacto listo para publicación. Ningún resultado de CI se ha validado todavía.
+
+## Fuentes y primitivas iniciales
+
+Se incorporan Space Grotesk y JetBrains Mono variables junto con sus licencias OFL desde el repositorio google/fonts. La familia de UI se configura localmente, sin depender de descarga en ejecución. El selector de motor incorpora tarjetas y CTA con gradiente basados en el mockup; todavía no incluye detección `su`, persistencia ni captura comparativa, y por sí solo no completa la pantalla de M1.
