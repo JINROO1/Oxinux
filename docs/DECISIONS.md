@@ -32,3 +32,7 @@ El motor, la semilla y la escala de fuente usan claves versionadas de SharedPref
 ## Bienvenida de tres páginas
 
 La bienvenida usa PageView, indicadores y mini-terminal claramente identificada como demo. El HTML solo especifica el contenido detallado de la primera hoja; las otras dos se basan en las funciones ya descritas en el mismo mockup. Todavía falta comparar capturas y completar sus detalles visuales.
+
+## Referencias HTML reproducibles
+
+El workflow `Referencias HTML` captura las ocho pantallas para cuatro temas y escalas 1.00 y 1.25 como artefacto temporal. Congela el reloj de la demo, carga fuentes locales y elimina marco, isla, barra de estado simulada, gestos y rejilla. La captura no incluye una barra de sistema Android real: la comparación futura tendrá que normalizar los insets de Flutter. Los estados y métricas mostrados son los del mockup, no datos reales. Estas imágenes todavía requieren revisión; no son goldens Flutter ni se ha definido tolerancia o gate comparativo.

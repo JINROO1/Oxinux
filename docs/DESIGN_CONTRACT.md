@@ -89,3 +89,7 @@ Los snippets originales `DART.d01` … `DART.d08` y los chips de widgets están 
 | `/ajustes` | Ajustes del núcleo | ListView; CustomPainter sparkline; AlertDialog; SegmentedButton |
 
 Navegación inferior, en orden: Terminal · Distros · Temas · Ajustes. No replicar marco, isla, hora, barra de gestos ni rejilla decorativa; usar edge-to-edge y SafeArea. La referencia HTML no es por sí sola una captura golden: hay que aislar cada pantalla, cargar fuentes y fijar estado, viewport y animaciones antes de comparar.
+
+## Capturas de referencia en CI
+
+El workflow `Referencias HTML` produce 64 imágenes 360×760 (ocho pantallas, cuatro temas y dos escalas) y un manifiesto con hashes. El reloj de demo se congela; se usan las fuentes locales y se elimina el chrome de dispositivo y la rejilla. El resultado no sustituye a capturas Flutter ni certifica coincidencia; debe revisarse la normalización de insets y los estados simulados antes de adoptar tolerancias o un gate de goldens.

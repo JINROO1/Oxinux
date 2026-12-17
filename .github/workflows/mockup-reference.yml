@@ -1,0 +1,31 @@
+name: Referencias HTML
+
+on:
+  pull_request:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Instalar Playwright y Chromium
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.49.1
+          npx playwright install --with-deps chromium
+      - name: Capturar referencia del mockup
+        run: node tools/render_mockup.cjs
+      - name: Publicar capturas para revisión
+        uses: actions/upload-artifact@v4
+        with:
+          name: referencias-html-360x760
+          path: mockup-references/
+          if-no-files-found: error
+          retention-days: 14
