@@ -21,11 +21,15 @@ class BkDistroOverview extends StatelessWidget {
           borderRadius: BorderRadius.circular(BkTokens.radius),
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('ALMACENAMIENTO', style: TextStyle(
-            color: BkTokens.muted, fontFamily: 'JetBrainsMono',
-            fontSize: 10 * tokens.fs, letterSpacing: 1.2)),
+          Text('ALMACENAMIENTO',
+              style: TextStyle(
+                  color: BkTokens.muted,
+                  fontFamily: 'JetBrainsMono',
+                  fontSize: 10 * tokens.fs,
+                  letterSpacing: 1.2)),
           const SizedBox(height: 12),
-          const Text('Datos no disponibles', style: TextStyle(color: BkTokens.muted)),
+          const Text('Datos no disponibles',
+              style: TextStyle(color: BkTokens.muted)),
           const SizedBox(height: 6),
           const Text('El núcleo aún no puede consultar el almacenamiento.'),
         ]),
@@ -44,18 +48,23 @@ class BkDistroOverview extends StatelessWidget {
         child: Column(children: [
           Icon(Icons.folder_open_outlined, size: 36, color: tokens.seed.accent),
           const SizedBox(height: 12),
-          Text('Distros no disponibles', style: Theme.of(context).textTheme.titleMedium),
+          Text('Distros no disponibles',
+              style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 8),
-          const Text('Todavía no se pueden consultar las distros. La gestión requiere el núcleo Rust.',
-            textAlign: TextAlign.center, style: TextStyle(color: BkTokens.muted)),
+          const Text(
+              'Todavía no se pueden consultar las distros. La gestión requiere el núcleo Rust.',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: BkTokens.muted)),
         ]),
       ),
       const SizedBox(height: 16),
-      SizedBox(width: double.infinity, child: OutlinedButton.icon(
-        onPressed: () => context.go('/motor'),
-        icon: const Icon(Icons.add),
-        label: const Text('Instalar nueva distro'),
-      )),
+      SizedBox(
+          width: double.infinity,
+          child: OutlinedButton.icon(
+            onPressed: () => context.go('/motor'),
+            icon: const Icon(Icons.add),
+            label: const Text('Instalar nueva distro'),
+          )),
     ]);
   }
 }
