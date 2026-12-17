@@ -36,3 +36,7 @@ La bienvenida usa PageView, indicadores y mini-terminal claramente identificada 
 ## Referencias HTML reproducibles
 
 El workflow `Referencias HTML` captura las ocho pantallas para cuatro temas y escalas 1.00 y 1.25 como artefacto temporal. Congela el reloj de la demo, carga fuentes locales y elimina marco, isla, barra de estado simulada, gestos y rejilla. La captura no incluye una barra de sistema Android real: la comparación futura tendrá que normalizar los insets de Flutter. Los estados y métricas mostrados son los del mockup, no datos reales. Estas imágenes todavía requieren revisión; no son goldens Flutter ni se ha definido tolerancia o gate comparativo.
+
+## Arranque sin núcleo
+
+La composición inicial incorpora logo, tarjeta de estado y CTA inspirados en el mockup. Hasta conectar el bridge real se muestran «No disponible» y «Sin comprobar», sin porcentaje ni checks falsos, y se permite continuar manualmente a la bienvenida. La navegación automática y las comprobaciones auténticas siguen pendientes; todavía no hay comparación golden.

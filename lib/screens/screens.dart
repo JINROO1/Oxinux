@@ -7,6 +7,7 @@ import '../theme/bk_theme.dart';
 import '../widgets/bk_controls.dart';
 import 'appearance.dart';
 import 'onboarding.dart';
+import 'splash.dart';
 
 /// Initial navigation shell; no installation or terminal operation is simulated.
 class BkScreen extends ConsumerWidget {
@@ -18,6 +19,7 @@ class BkScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (route == 'onboarding') return const BkOnboarding();
+    if (route == 'splash') return const BkSplash();
     final engine = ref.watch(engineProvider);
     final theme = Theme.of(context);
     final index = tabs.indexOf(route);
@@ -41,15 +43,7 @@ class BkScreen extends ConsumerWidget {
             const SizedBox(height: 8),
             Text(titles[route]!, style: theme.textTheme.headlineSmall),
             const SizedBox(height: 24),
-            if (route == 'splash') ...[
-              const Text(
-                  'El núcleo Rust y el bridge aún no están disponibles.'),
-              const SizedBox(height: 16),
-              FilledButton(
-                onPressed: () => context.go('/onboarding'),
-                child: const Text('Continuar'),
-              ),
-            ] else if (route == 'motor') ...[
+            if (route == 'motor') ...[
               const Text('Podrás cambiarlo luego en Ajustes → Núcleo.'),
               const SizedBox(height: 16),
               for (final option in ['proot', 'chroot']) ...[
