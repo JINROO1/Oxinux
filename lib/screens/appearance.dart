@@ -10,7 +10,8 @@ class BkAppearance extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = ref.watch(tokensProvider);
-    void update(BkTokens value) => ref.read(tokensProvider.notifier).state = value;
+    void update(BkTokens value) =>
+        ref.read(tokensProvider.notifier).state = value;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -90,9 +91,14 @@ class _ThemeCard extends StatelessWidget {
             decoration: BoxDecoration(
               color: seed.terminal,
               borderRadius: BorderRadius.circular(BkTokens.radius),
-              border: Border.all(color: selected ? seed.accent : BkTokens.border),
+              border:
+                  Border.all(color: selected ? seed.accent : BkTokens.border),
               boxShadow: selected
-                  ? [BoxShadow(color: seed.accent.withValues(alpha: .14), blurRadius: 16)]
+                  ? [
+                      BoxShadow(
+                          color: seed.accent.withValues(alpha: .14),
+                          blurRadius: 16)
+                    ]
                   : [],
             ),
             child: Column(
@@ -109,7 +115,8 @@ class _ThemeCard extends StatelessWidget {
                             fontWeight: FontWeight.w700,
                             fontSize: 13 * tokens.fs)),
                   ),
-                  if (selected) Icon(Icons.check_circle, color: seed.accent, size: 18),
+                  if (selected)
+                    Icon(Icons.check_circle, color: seed.accent, size: 18),
                 ]),
                 Text('dev@browknow:~\$',
                     maxLines: 1,

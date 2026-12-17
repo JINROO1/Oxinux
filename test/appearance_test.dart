@@ -14,7 +14,8 @@ void main() {
       container: container,
       child: MaterialApp(
         theme: buildBkTheme(const BkTokens()),
-        home: const Scaffold(body: SingleChildScrollView(child: BkAppearance())),
+        home:
+            const Scaffold(body: SingleChildScrollView(child: BkAppearance())),
       ),
     ));
     expect(find.text('Fósforo'), findsOneWidget);
